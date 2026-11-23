@@ -26,7 +26,7 @@
 \renewcommand{\appendixname}{Anexo}
 
 % --- Geometría de página y maquetación ---
-\usepackage[left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage[left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm,headheight=15pt]{geometry}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{setspace}
@@ -44,8 +44,25 @@
 \usepackage{eurosym}
 \usepackage{listings}
 
-% Configuración básica de listings para código / pseudocódigo
+% Configuración básica de listings para código / pseudocódigo con soporte UTF-8
 \lstset{
+    inputencoding=utf8,
+    extendedchars=true,
+    literate=
+        {á}{{\'a}}1
+        {é}{{\'e}}1
+        {í}{{\'i}}1
+        {ó}{{\'o}}1
+        {ú}{{\'u}}1
+        {Á}{{\'A}}1
+        {É}{{\'E}}1
+        {Í}{{\'I}}1
+        {Ó}{{\'O}}1
+        {Ú}{{\'U}}1
+        {ñ}{{\~n}}1
+        {Ñ}{{\~N}}1
+        {¿}{{?`}}1
+        {¡}{{!`}}1,
     basicstyle=\small\ttfamily,
     keywordstyle=\bfseries\color{blue!70!black},
     commentstyle=\itshape\color{gray},
@@ -137,13 +154,13 @@
     \vspace{0.2cm}
     \begin{tabularx}{\textwidth}{lp{6.0cm}X}
         \toprule
-        \textbf{Fase / Paso} & \textbf{Descripción de la Tarea} & \textbf{Pareja Responsable} \\
+        \textbf{Fase / Paso} & \textbf{Descripción de la Tarea} & \textbf{Responsables} \\
         \midrule
-        \textbf{Paso 1} & Implementación del programa en Maven (rama \texttt{develop}). & \textit{[Nombre 1 y Nombre 2]} \\
+        \textbf{Paso 1} & Implementación del programa en Maven (rama \texttt{develop}). & \textbf{Sub-equipo 2:} Gabriel Martín García-Aranda y Miguel Ángel León Mata \\
         \midrule
-        \textbf{Paso 2} & Diseño formal de casos de prueba teóricos y redacción de la memoria. & \textit{[Nombre 3 y Nombre 4]} \\
+        \textbf{Paso 2} & Diseño formal de casos de prueba teóricos y redacción de la memoria. & \textbf{Sub-equipo 3:} Pedro Molero Arenas, Rubén León Castellanos y Javier Prieto Jaime \\
         \midrule
-        \textbf{Paso 3} & Implementación de pruebas en JUnit (rama \texttt{hotfix}) y cobertura JaCoCo. & \textit{[Nombre 5, Nombre 6 (y Nombre 7)]} \\
+        \textbf{Paso 3} & Implementación de pruebas en JUnit (rama \texttt{hotfix}) y cobertura JaCoCo. & \textbf{Sub-equipo 1:} Óscar Aceña Herrera y Rodrigo Juanes Díaz-Carralero \\
         \bottomrule
     \end{tabularx}
 \end{table}
@@ -155,10 +172,25 @@
 % =========================================================================
 % ENUNCIADO DEL PROBLEMA
 % =========================================================================
-\section{Descripción del Problema}
+\section{Descripción del Problema (ET.02.03 Segundo Problema)}
 \label{sec:descripcion}
 
-\textit{[Incluir aquí la descripción o enunciado del problema correspondiente, sus reglas de negocio y restricciones.]}
+Se requiere diseñar un algoritmo que, a partir de los datos de un estudiante universitario (nota media, renta familiar, distancia del domicilio al campus, grado de discapacidad y número de hermanos), determine la tipología de beca más adecuada:
+
+\begin{itemize}
+    \item Si el estudiante tiene una nota media mayor o igual a 8,5 y una renta familiar menor a 30.000~\euro{}, se le otorgará la \textbf{``Beca de Excelencia''} (exención total de tasas más dotación de 1.000~\euro{}).
+    \item Si el estudiante tiene una nota media entre 6,5 y 8,4, la renta familiar es inferior a 20.000~\euro{} y la distancia al campus supera los 50~km, se le ofrecerá la \textbf{``Beca de Residencia''} (exención total más ayuda de alojamiento).
+    \item Si el estudiante tiene una nota media igual o superior a 5,0, la renta familiar es inferior a 15.000~\euro{} y tiene 3 o más hermanos, se le asignará la \textbf{``Beca de Familia Numerosa''} (exención total de tasas).
+    \item Si el estudiante posee un grado de discapacidad acreditado igual o superior al 33\% y mantiene una nota media mayor o igual a 5,0, se le concederá la \textbf{``Beca de Inclusión''} (exención total más dotación de apoyo tecnológico).
+\end{itemize}
+
+Se supone que no puede haber ambigüedades en el tipo de beca que se le puede ofrecer a un determinado estudiante. Si las encontrara, escriba las suposiciones y excepciones que considere más adecuadas.
+
+Además, deben contemplarse los siguientes aspectos metodológicos y de diseño:
+\begin{itemize}
+    \item La interfaz de usuario será en línea de comandos (CLI), desacoplada de la lógica de dominio.
+    \item Utilice excepciones para validar rangos de entrada y controlar el flujo del programa.
+\end{itemize}
 
 % =========================================================================
 % APARTADOS DE LA SECCIÓN ET.02.01
@@ -170,7 +202,7 @@
 \textit{[Escribir aquí el pseudocódigo correspondiente al método o a los métodos identificados.]}
 
 \begin{lstlisting}[caption={Pseudocódigo del método bajo prueba}, label={lst:pseudocodigo}]
-// TODO: Incluir pseudocódigo
+// TODO: Incluir pseudocodigo
 \end{lstlisting}
 
 \section{Apartado 2: Identificación de las Unidades de Prueba}
