@@ -30,7 +30,7 @@ El objetivo es implementar y validar mediante pruebas sistemáticas un algoritmo
 
 | Fase | Tarea | Rama Git | Responsables |
 | :--- | :--- | :--- | :--- |
-| **Paso 1** | **Implementación del programa** (Maven, lógica de dominio, CLI, desacoplamiento, SOLID) | `develop` | *[Pareja asignada]* |
+| **Paso 1** | **Implementación del programa** (Maven, lógica de dominio, CLI, desacoplamiento, SOLID) | `develop` | *[Miguel Ángel León Mata y Gabriel Martín García-Aranda]* |
 | **Paso 2** | **Diseño de casos de prueba teóricos** (Clases de equivalencia, límites, MC/DC, combinatoria, informe LaTeX/PDF) | Documentación (`documents/`) | *[Pareja asignada]* |
 | **Paso 3** | **Implementación de pruebas en JUnit** (Tests unitarios en `src/test/java`, informes JaCoCo y Surefire, cobertura $\ge 80\%$) | `hotfix` | *[Pareja asignada]* |
 
