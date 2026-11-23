@@ -19,13 +19,7 @@ public class Estudiante {
 
     // Constructor con todos los parámetros
     public Estudiante(long notaMedia, long rentaFamiliar, long distancia,
-                      int gradoDiscapacidad, int nHermanos)
-                      throws NotaFueraDeRangoException, GradoDiscapacidadFueraDeRangoException,
-                      RentasNegativasException, DistanciaNegativaException{
-        if (notaMedia < 0 || notaMedia > 10) throw new NotaFueraDeRangoException("La nota media debe estar entre 0 y 10");
-        if (gradoDiscapacidad < 0 || notaMedia > 100) throw new GradoDiscapacidadFueraDeRangoException("El grado de discapacidad debe estar entre 0 y 100");
-        if (rentaFamiliar < 0) throw new RentasNegativasException("La renta familiar debe ser positiva");
-        if (distancia < 0) throw new DistanciaNegativaException("La distancia a la universidad debe ser positiva");
+                      int gradoDiscapacidad, int nHermanos) {
         this.notaMedia = notaMedia;
         this.rentaFamiliar = rentaFamiliar;
         this.distancia = distancia;
