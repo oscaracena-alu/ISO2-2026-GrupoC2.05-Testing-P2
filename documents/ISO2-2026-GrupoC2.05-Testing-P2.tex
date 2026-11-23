@@ -139,7 +139,7 @@
         \toprule
         \textbf{Fase / Paso} & \textbf{Descripción de la Tarea} & \textbf{Pareja Responsable} \\
         \midrule
-        \textbf{Paso 1} & Implementación del programa en Maven (rama \texttt{develop}). & \textit{[Nombre 1 y Nombre 2]} \\
+        \textbf{Paso 1} & Implementación del programa en Maven (rama \texttt{develop}). & \textit{[Miguel Ángel León Mata y Gabriel Martín García-Aranda]} \\
         \midrule
         \textbf{Paso 2} & Diseño formal de casos de prueba teóricos y redacción de la memoria. & \textit{[Nombre 3 y Nombre 4]} \\
         \midrule
@@ -158,7 +158,23 @@
 \section{Descripción del Problema}
 \label{sec:descripcion}
 
-\textit{[Incluir aquí la descripción o enunciado del problema correspondiente, sus reglas de negocio y restricciones.]}
+\textit{[El objetivo es implementar y validar mediante pruebas sistemáticas un algoritmo que, a partir de los datos socioeconómicos y académicos de un estudiante universitario, determine la tipología de beca más adecuada.
+
+### 🎓 Parámetros de Entrada y Reglas de Negocio
+- **Variables de entrada:** Nota media, renta familiar, distancia del domicilio al campus universitario, grado de discapacidad acreditado (%) y número de hermanos.
+- **Tipologías de beca:**
+  - **Beca de Excelencia:** Nota media $\ge 8,5$ y renta familiar $< 30.000$ € (exención total de tasas más dotación de 1.000 €).
+  - **Beca de Residencia:** Nota media entre $6,5$ y $8,4$, renta familiar $< 20.000$ € y distancia al campus $> 50$ km (exención total más ayuda de alojamiento).
+  - **Beca de Familia Numerosa:** Nota media $\ge 5,0$, renta familiar $< 15.000$ € y 3 o más hermanos (exención total de tasas).
+  - **Beca de Inclusión:** Grado de discapacidad $\ge 33\%$ y nota media $\ge 5,0$ (exención total más dotación de apoyo tecnológico).
+- **Control de ambigüedad y excepciones:**
+  - Se debe garantizar que no existan ambigüedades en la asignación o definir explícitamente las suposiciones y excepciones en caso de solapamiento.
+  - Validación de rangos (notas entre 0 y 10, rentas y distancias no negativas, porcentajes de discapacidad entre 0% y 100%).
+
+### 🏛️ Principios de Diseño
+- **Principios SOLID:** Código desacoplado, modular y de alta cohesión.
+- **Separación de capas:** Separación estricta entre la **lógica de negocio/dominio** y la **interfaz de usuario** (CLI).
+- **Entrada/Salida por consola:** Componente independiente para lectura por teclado y renderizado de resultados en terminal.]}
 
 % =========================================================================
 % APARTADOS DE LA SECCIÓN ET.02.01
@@ -167,7 +183,24 @@
 \section{Apartado 1: Pseudocódigo del Método o Métodos Identificados}
 \label{sec:apartado1}
 
-\textit{[Escribir aquí el pseudocódigo correspondiente al método o a los métodos identificados.]}
+\textit{[public class TipologiaBeca {
+    public Beca getTipologiaBeca(Estudiante estudiante) {
+        if (estudiante.getNotaMedia() >= 8.5 && estudiante.getRentaFamiliar() < 30000){
+            return Beca.Beca_de_Excelencia;
+        } else if (estudiante.getNotaMedia() >= 6.5 && estudiante.getNotaMedia() <= 8.4 
+                && estudiante.getRentaFamiliar() < 20000 && estudiante.getDistancia() > 50) {
+                    return Beca.Beca_de_Residencia;
+        } else if (estudiante.getNotaMedia() >= 5 && estudiante.getRentaFamiliar() < 15000 
+                && estudiante.getNHermanos() >= 3) {
+                    return Beca.Beca_de_Familia_Numerosa;
+        } else if (estudiante.getGradoDiscapacidad() >= 33 && estudiante.getNotaMedia() >=5){
+            return Beca.Beca_de_Inclusión;
+        } else {
+            return null;
+        }
+    }
+}
+]}
 
 \begin{lstlisting}[caption={Pseudocódigo del método bajo prueba}, label={lst:pseudocodigo}]
 // TODO: Incluir pseudocódigo
