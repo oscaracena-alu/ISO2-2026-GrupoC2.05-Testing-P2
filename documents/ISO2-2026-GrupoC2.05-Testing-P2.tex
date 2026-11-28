@@ -179,11 +179,6 @@
 \newcommand{\pwFam}{7}
 \newcommand{\pwInc}{30}
 \newcommand{\pwSin}{71}
-\newcommand{\pctNoCompMin}{77}
-\newcommand{\pctNoCompMax}{100}
-\newcommand{\ejDefCuatroId}{PW-104}
-\newcommand{\ejDefCuatroVals}{8,45 / 17500 / 51 / 100 / 3}
-\newcommand{\ejDefCuatroObt}{Inclusión}
 \newcommand{\trioEnPW}{no}
 \newcommand{\aetgM}{50}
 \newcommand{\aetgSemilla}{1}
@@ -294,8 +289,8 @@ Al analizar el enunciado y la implementación del Paso~1 se han encontrado varia
 \begin{description}[leftmargin=0.9cm,style=nextline,itemsep=2pt]
     \item[S1. Solapamiento de reglas.] Un mismo estudiante puede cumplir varias reglas a la vez (por ejemplo, nota 9,2, renta 8.000~\euro{}, 5 hermanos y 60\,\% de discapacidad cumple Excelencia, Familia Numerosa e Inclusión). Para que el resultado sea único se concede \emph{una sola} beca, con la prioridad en el orden en que las presenta el enunciado: Excelencia $>$ Residencia $>$ Familia Numerosa $>$ Inclusión. Es también el orden que sigue la implementación del Paso~1. Si se decidiera otra prioridad, solo cambiaría el resultado esperado de los casos con solapamiento (Tabla~\ref{tab:ce-comb}).
     \item[S2. Hueco entre 8,4 y 8,5.] La regla de Residencia (``entre 6,5 y 8,4'') y la de Excelencia ($\geq 8{,}5$) dejan sin cubrir las notas del intervalo $(8{,}4;\,8{,}5)$, que existen porque la nota media se suele expresar con dos decimales (p.~ej. 8,45). Se interpreta que la regla de Residencia es $6{,}5 \leq \text{nota} < 8{,}5$, lo que elimina el hueco.
-    \item[S3. Ninguna beca.] Si el estudiante no cumple ninguna regla, el resultado es \textit{Sin beca}. Se recomienda representarlo con un valor \texttt{SIN\_BECA} del enumerado \texttt{Beca} en lugar de \texttt{null} (ver DEF-5).
-    \item[S4. Dominios válidos.] Nota media real en $[0;\,10]$; renta familiar $\geq 0$ en euros enteros; distancia $\geq 0$ en kilómetros enteros (como en la implementación, de tipo \texttt{long}); grado de discapacidad entero en $[0;\,100]$; número de hermanos entero $\geq 0$. Un valor fuera de su dominio provoca la excepción correspondiente. Para los hermanos negativos se propone \texttt{NumeroHermanosNegativoException} (no existe todavía) y para un estudiante nulo, \texttt{IllegalArgumentException}.
+    \item[S3. Ninguna beca.] Si el estudiante no cumple ninguna regla, el resultado es \textit{Sin beca}. Se recomienda representarlo con un valor \texttt{SIN\_BECA} del enumerado \texttt{Beca} en lugar de \texttt{null}.
+    \item[S4. Dominios válidos.] Nota media real en $[0;\,10]$; renta familiar $\geq 0$ en euros enteros; distancia $\geq 0$ en kilómetros enteros (como en la implementación, de tipo \texttt{long}); grado de discapacidad entero en $[0;\,100]$; número de hermanos entero $\geq 0$. Un valor fuera de su dominio provoca la excepción correspondiente. Para los hermanos negativos se propone \texttt{NumeroHermanosNegativoException} y para un estudiante nulo, \texttt{IllegalArgumentException}.
     \item[S5. Orden de validación.] Se valida en el orden nota, discapacidad, renta, distancia, hermanos (el de la implementación). Si hay varios valores inválidos solo se lanza la primera excepción, por lo que cada caso de prueba inválido contiene \emph{un único} valor inválido.
     \item[S6. Granularidad de los valores límite.] Nota: incremento de 0,1 (el enunciado expresa todos sus umbrales con un decimal). Renta: 1~\euro{}. Distancia: 1~km. Discapacidad: 1\,\%. Hermanos: 1.
 \end{description}
@@ -353,32 +348,7 @@ FUNCION getTipologiaBeca(estudiante : Estudiante) : Beca
 FIN FUNCION
 \end{lstlisting}
 
-La validación de la nota incluye la condición \texttt{nota ES NaN}. Si la nota pasa a ser de tipo real (DEF-1), el valor no numérico \texttt{NaN} hace falsas todas las comparaciones y superaría una validación escrita solo como \texttt{nota < 0 O nota > 10} (DEF-7). Ese valor aparece en el apartado~4 como conjetura de errores.
-
-\subsection{Diferencias con la implementación actual (rama \texttt{develop}): defectos detectados}
-\label{sec:defectos}
-
-Al escribir el pseudocódigo se comparó con el código Java del Paso~1. Las diferencias de la Tabla~\ref{tab:defectos} se han verificado compilando la rama \texttt{develop} y ejecutando los casos indicados. Se comunican al Sub-equipo~2 para que las corrija antes del Paso~3: varias impiden implementar los casos de prueba en JUnit o hacen que fallen.
-
-\begin{table}[H]
-\centering
-\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
-\caption{Defectos detectados en la implementación del Paso 1.}\label{tab:defectos}
-\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{2.8cm} Y l}
-\toprule
-\textbf{Id} & \textbf{Ubicación} & \textbf{Descripción y efecto observado} & \textbf{Gravedad} \\
-\midrule
-DEF-1 & \texttt{Estudiante}, atributo \texttt{notaMedia} & Es de tipo \texttt{long}: no puede representar 8,5, 6,5 ni 8,4. Excelencia exige en la práctica nota $\geq 9$ y Residencia solo admite 7 u 8. \texttt{new Estudiante(8.5, ...)} no compila (\textit{possible lossy conversion}), por lo que los valores límite decimales de la nota no se pueden implementar. \textbf{Propuesta:} \texttt{double}. & Crítica \\
-DEF-2 & \texttt{TipologiaBeca}, línea 16 & Comprueba \texttt{getRentaFamiliar() < 0} en lugar de \texttt{getDistancia() < 0}. \texttt{DistanciaNegativaException} nunca se lanza: con distancia $-10$ el método devuelve \texttt{null}. Además, esa decisión nunca puede ser verdadera (la línea 15 ya lo comprueba). & Alta \\
-DEF-3 & \texttt{TipologiaBeca} & No se valida el número de hermanos: con $-1$ hermanos devuelve \texttt{Beca\_de\_Residencia}. \textbf{Propuesta:} validar y lanzar una excepción nueva. & Media \\
-DEF-4 & \texttt{TipologiaBeca}, línea 20 & La condición \texttt{nota <= 8.4} deja sin Residencia las notas de $(8{,}4;\,8{,}5)$ una vez corregido DEF-1. \textbf{Propuesta:} \texttt{nota < 8.5} (S2). & Media \\
-DEF-5 & \texttt{TipologiaBeca}, línea 29 & Devuelve \texttt{null} cuando no hay beca, lo que obliga al llamante (la CLI) a comprobar \texttt{null}. \textbf{Propuesta:} valor \texttt{SIN\_BECA}. & Baja \\
-DEF-6 & \texttt{TipologiaBeca}, línea 13 & Con \texttt{estudiante = null} se produce una \texttt{NullPointerException} no controlada. & Baja \\
-DEF-7 & \texttt{TipologiaBeca}, línea 13 & Una vez corregido DEF-1, la validación \texttt{nota < 0 || nota > 10} acepta \texttt{Double.NaN}: el método devuelve \texttt{null} en lugar de lanzar \texttt{NotaFueraDeRangoException}. \textbf{Propuesta:} añadir \texttt{Double.isNaN(nota)}. & Baja \\
-OBS-1 & \texttt{Estudiante} & El constructor vacío y los \textit{setters} no validan, así que se pueden crear estudiantes en estado inválido. El enunciado recomienda encapsular los datos y lanzar las excepciones desde las propias clases. & Observación \\
-\bottomrule
-\end{tabularx}
-\end{table}
+La validación de la nota incluye la condición \texttt{nota ES NaN}. Como la nota es un número real, el valor no numérico \texttt{NaN} haría falsas todas las comparaciones y superaría una validación escrita solo como \texttt{nota < 0 O nota > 10}. Ese valor aparece en el apartado~4 como conjetura de errores.
 
 % -------------------------------------------------------------------------
 \section{Apartado 2: Identificación de las Unidades de Prueba}
@@ -396,14 +366,14 @@ Una unidad de prueba es el elemento más pequeño que se puede probar de forma a
 \midrule
 UP1 & Método \texttt{getTipologiaBeca} de la clase \texttt{TipologiaBeca} & Unidad principal. Contiene toda la lógica de negocio (validaciones y reglas de asignación) y es el método crítico que la cobertura mínima del 80\,\% debe incluir. Todos los casos de los apartados 4 a 9 se dirigen a ella. \\
 \midrule
-UP2 & Clase \texttt{Estudiante} (constructores, \textit{getters} y \textit{setters}) & Clase de datos sin lógica. El constructor completo y los \textit{getters} se ejercitan de forma indirecta desde UP1. El constructor vacío y los \textit{setters} no los usa UP1, así que el Paso~3 necesitará una prueba sencilla de asignación y lectura para no perder cobertura en JaCoCo. Si se adopta OBS-1, la validación se traslada aquí y los valores inválidos del apartado~4 pasarían a probarse sobre esta unidad. \\
+UP2 & Clase \texttt{Estudiante} (constructores, \textit{getters} y \textit{setters}) & Clase de datos sin lógica. El constructor completo y los \textit{getters} se ejercitan de forma indirecta desde UP1. El constructor vacío y los \textit{setters} no los usa UP1, así que el Paso~3 necesitará una prueba sencilla de asignación y lectura para no perder cobertura en JaCoCo. Si la validación se trasladara al constructor o a los \textit{setters}, los valores inválidos del apartado~4 pasarían a probarse sobre esta unidad. \\
 \midrule
 --- & Excepciones (4 clases) y enumerado \texttt{Beca} & No contienen lógica: solo constructores y constantes. Se cubren al comprobar los resultados de UP1 (\texttt{assertThrows}, \texttt{assertEquals}), por lo que no se tratan como unidades independientes. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-La rama \texttt{develop} todavía no incluye el componente de interfaz por línea de comandos. Al estar desacoplado de la lógica de dominio, no afecta al diseño de estos casos.
+La interfaz por línea de comandos queda fuera de estas pruebas unitarias: al estar desacoplada de la lógica de dominio, no afecta al diseño de estos casos.
 
 % -------------------------------------------------------------------------
 \section{Apartado 3: Identificación de Variables}
@@ -427,7 +397,7 @@ Número de hermanos & \texttt{getNHermanos()} & \texttt{int} & $\geq 0$ & 3 (Fam
 Estudiante & parámetro & \texttt{Estudiante} & no nulo & nulo / no nulo \\
 \bottomrule
 \end{tabularx}\\[2pt]
-{\footnotesize $^{*}$ En la implementación actual es \texttt{long} (DEF-1); se diseña sobre el tipo correcto según el enunciado.}
+{\footnotesize $^{*}$ Se trata como número real porque los umbrales del enunciado tienen decimales (5,0; 6,5; 8,5).}
 \end{table}
 
 La nota interviene en las cuatro reglas y la renta en tres. Son, por tanto, las variables con más umbrales y, como se verá, con más valores de prueba.
@@ -525,7 +495,7 @@ $-1$ & I$_1$: $<0$ & AVL & Inmediatamente inferior al límite inferior (0). \\
 \bottomrule
 \endfoot
 $-10$ & I$_1$: $<0$ & CEq & Representante de la clase inválida. \\
-$-1$ & I$_1$: $<0$ & AVL+CE & Inmediatamente inferior a 0. Además detecta el defecto DEF-2 (la línea 16 valida la renta en lugar de la distancia). \\
+$-1$ & I$_1$: $<0$ & AVL+CE & Inmediatamente inferior a 0. Además, por conjetura de errores: una validación copiada de otro campo (p.~ej. de la renta) no lo detectaría. \\
 0 & V$_1$: $[0;\,50]$ & AVL & Límite inferior del dominio. \\
 25 & V$_1$: $[0;\,50]$ & CEq & Representante: no da derecho a Residencia. \\
 50 & V$_1$: $[0;\,50]$ & AVL & Límite: ``supera los 50 km'', luego 50 no cumple. \\
@@ -576,7 +546,7 @@ $-1$ & I$_1$: $<0$ & AVL & Inmediatamente inferior al límite inferior (0). \\
 \bottomrule
 \endfoot
 $-2$ & I$_1$: $<0$ & CEq & Representante de la clase inválida. \\
-$-1$ & I$_1$: $<0$ & AVL+CE & Inmediatamente inferior a 0. Además detecta el defecto DEF-3 (el campo no se valida). \\
+$-1$ & I$_1$: $<0$ & AVL+CE & Inmediatamente inferior a 0. Además, por conjetura de errores: el enunciado no menciona este rango, por lo que es fácil olvidar validarlo. \\
 0 & V$_1$: $[0;\,3)$ & AVL & Límite inferior del dominio. \\
 1 & V$_1$: $[0;\,3)$ & CEq & Representante: no es familia numerosa. \\
 2 & V$_1$: $[0;\,3)$ & AVL & Inmediatamente inferior al umbral de 3 hermanos. \\
@@ -587,7 +557,7 @@ $-1$ & I$_1$: $<0$ & AVL+CE & Inmediatamente inferior a 0. Además detecta el de
 \subsection{Referencia al estudiante y combinaciones (conjetura de errores)}
 
 \begin{itemize}[itemsep=1pt]
-    \item \textbf{Estudiante nulo} (CE): se invoca el método con \texttt{null}. Se espera la excepción \texttt{IllegalArgumentException} (S4), mientras que la implementación actual lanza \texttt{NullPointerException} (DEF-6).
+    \item \textbf{Estudiante nulo} (CE): se invoca el método con \texttt{null}. Se espera la excepción \texttt{IllegalArgumentException} (S4) y no una \texttt{NullPointerException}.
     \item \textbf{Solapamiento de reglas} (CE): el error más probable en un algoritmo de reglas encadenadas es la prioridad. Se añaden los \nCEComb{} casos de la Tabla~\ref{tab:ce-comb}, en los que el estudiante cumple varias becas a la vez. No se obtienen de una sola variable, sino de la combinación de varias.
 \end{itemize}
 
@@ -817,7 +787,7 @@ DC-11 & F & F & F & F & F & F & F & F & F & F & Sin beca \\
 \end{tabular}
 \end{table}
 
-Con estos \nDC{} casos se cubren las 20 salidas posibles (10 decisiones $\times$ 2), es decir, el 100\,\% de cobertura de decisiones \emph{sobre el pseudocódigo}. Sobre el código actual no se puede alcanzar el 100\,\% (ni de decisiones ni de ramas en JaCoCo): la decisión de la línea 16 nunca puede ser verdadera (DEF-2) y la de hermanos no existe (DEF-3).
+Con estos \nDC{} casos se cubren las 20 salidas posibles (10 decisiones $\times$ 2), es decir, el 100\,\% de cobertura de decisiones \emph{sobre el pseudocódigo}.
 
 % -------------------------------------------------------------------------
 \section{Apartado 9: Cobertura MC/DC}
@@ -1053,44 +1023,19 @@ MC/DC (ap.\ 9) & \nMCDC & 20/20 (100\,\%) & \nCondAlc/\nCondTot{} (\covMCMcdc) \
     \item \textbf{Apartado 5.} Esos valores dan \combTotal{} combinaciones: una explosión combinatoria que hace inviable el criterio \textit{all combinations}, incluso quedándose solo con los válidos (\combValidos).
     \item \textbf{Apartado 6.} \textit{Each use} reduce el conjunto a \nEU{} casos, más de un 99,9\,\% menos. Garantiza que cada valor se usa al menos una vez, pero \emph{no} garantiza nada sobre las interacciones entre variables. Por sí solos, los \nEUValidos{} casos válidos solo cubren \covEUvDecN{} salidas de decisión (nunca hacen verdadera una validación). Con los inválidos se llega al 100\,\% de decisiones, pero el MC/DC se queda en \covEUMcdcN{}: faltan las condiciones \faltanEU. Además, la cobertura que se obtiene depende de cómo se elijan las combinaciones a mano: un \textit{each use} hecho al azar podría no producir ninguna Beca de Familia Numerosa.
     \item \textbf{Pairwise.} Con \nPWValidos{} casos válidos (un \redPW{} menos que las \combValidos{} combinaciones de valores válidos), más los \nEUInvalidos{} inválidos, cubre todas las interacciones de dos variables y, sin haberse diseñado para ello, alcanza el máximo MC/DC posible (\covPWMcdcN). Sin embargo, las reglas de Residencia y Familia Numerosa dependen de \emph{tres} variables a la vez, y \textit{pairwise} no garantiza las combinaciones de tres. Por ejemplo, la combinación límite 6,5 / 19999 / 51~km no aparece en el conjunto (sí en \textit{each use}, EU-07), y solo \pwFam{} de los \nPWValidos{} casos válidos terminan en Familia Numerosa.
-    \item \textbf{Caja blanca frente a caja negra.} Los conjuntos de decisiones (\nDC) y MC/DC (\nMCDC) son mucho más pequeños y aseguran la cobertura estructural, pero usan valores representativos y no recorren sistemáticamente los límites. Ningún criterio es suficiente por sí solo. Para el Paso~3 se recomienda implementar como pruebas parametrizadas el conjunto \textit{pairwise} (que incluye los inválidos), el MC/DC y los \nCEComb{} casos de solapamiento. Con ello, una vez corregidos DEF-1 a DEF-3, se supera con holgura el 80\,\% de cobertura exigido.
+    \item \textbf{Caja blanca frente a caja negra.} Los conjuntos de decisiones (\nDC) y MC/DC (\nMCDC) son mucho más pequeños y aseguran la cobertura estructural, pero usan valores representativos y no recorren sistemáticamente los límites. Ningún criterio es suficiente por sí solo. Para el Paso~3 se recomienda implementar como pruebas parametrizadas el conjunto \textit{pairwise} (que incluye los inválidos), el MC/DC y los \nCEComb{} casos de solapamiento. Con ello se supera con holgura el 80\,\% de cobertura exigido.
 \end{itemize}
-
-\subsection{Ejecución preliminar de los casos contra la rama \texttt{develop}}
-
-Para medir el efecto real de los defectos de la Tabla~\ref{tab:defectos}, se han ejecutado todos los casos contra el código actual de \texttt{develop} y contra una copia de ese código en la que solo se ha corregido DEF-1 (nota de tipo \texttt{double}):
-
-\begin{table}[H]
-\centering
-\small\renewcommand{\arraystretch}{1.2}
-\caption{Resultado previsto al ejecutar los casos sobre la implementación del Paso 1.}\label{tab:develop}
-\begin{tabular}{lrccc}
-\toprule
-& & \multicolumn{2}{c}{\textbf{Código actual}} & \textbf{Solo DEF-1 corregido} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-5}
-\textbf{Conjunto} & \textbf{Casos} & \textbf{No compilan} & \textbf{Fallan} & \textbf{Fallan} \\
-\midrule
-% --- contenido de tablas/develop.tex ---
-\textit{Each use} & 29 & 23 & 1 & 7 \\
-\textit{Pairwise} + inválidos & 159 & 123 & 1 & 7 \\
-Decisiones & 11 & 9 & 1 & 3 \\
-MC/DC & 19 & 18 & 1 & 4 \\
-Solapamiento (CE) & 3 & 3 & 0 & 0 \\
-\bottomrule\end{tabular}
-\end{table}
-
-Con el código actual, más de tres cuartas partes de los casos de cada conjunto (entre el \pctNoCompMin{} y el \pctNoCompMax\,\%) ni siquiera se pueden escribir en JUnit, porque usan notas decimales. En cada conjunto, el único caso que hoy falla es el del estudiante nulo (DEF-6). Una vez corregido DEF-1, los fallos que quedan se explican todos por DEF-2 a DEF-7. Por ejemplo, en el \textit{pairwise}, \ejDefCuatroId{} (\ejDefCuatroVals) obtiene \ejDefCuatroObt{} en lugar de Residencia por el hueco de DEF-4. Esos fallos son justo lo que las pruebas deben detectar. Para que la ejecución del Paso~3 quede en verde, el Sub-equipo~2 tiene que corregir antes los defectos.
 
 \subsection{Influencia de la implementación en el diseño y la implementación de las pruebas}
 
 La implementación condiciona las pruebas de forma muy directa:
 
 \begin{itemize}[itemsep=3pt]
-    \item \textbf{Tipos de datos.} Al declarar la nota como \texttt{long} (DEF-1), los valores límite decimales (4,9; 6,4; 6,5; 8,4; 8,45; 8,5) no se pueden ni siquiera escribir en JUnit. El diseño de los valores límite depende de la representación elegida por los programadores, y un tipo inadecuado esconde justo los casos más propensos a fallar.
-    \item \textbf{Errores de codificación y cobertura inalcanzable.} La validación duplicada de la línea 16 (DEF-2) crea una rama que nunca puede ejecutarse. Por muchos casos que se diseñen, JaCoCo no marcará el 100\,\% de ramas. La conjetura de errores (distancia $-1$) lo detecta.
+    \item \textbf{Tipos de datos.} El diseño de los valores límite depende de cómo se represente cada dato. Si la nota se guardara en un tipo entero, los valores límite decimales (4,9; 6,4; 6,5; 8,4; 8,45; 8,5) no se podrían ni siquiera escribir en JUnit, y quedarían sin probar justo los casos más propensos a fallar.
+    \item \textbf{Errores de codificación y cobertura inalcanzable.} Una validación duplicada o copiada de otro campo crearía una rama que nunca puede ejecutarse, y por muchos casos que se diseñen JaCoCo no marcaría el 100\,\% de ramas. Los valores de conjetura de errores (distancia y hermanos $-1$) están pensados para detectar este tipo de fallos.
     \item \textbf{Estructura de control.} La cadena \textit{if--else if} fija la prioridad entre becas (S1) y hace redundante la condición nota $<8{,}5$, lo que impide el 100\,\% de MC/DC. Otra estructura, por ejemplo evaluar todas las reglas y quedarse con la de más prioridad, produciría otras decisiones y otros casos.
-    \item \textbf{Dónde se valida.} Si la validación estuviera en el constructor o en los \textit{setters} de \texttt{Estudiante} (OBS-1), no se podrían crear estudiantes inválidos. Los casos inválidos pasarían a probar UP2, y los de UP1 se limitarían a valores válidos, con un \textit{pairwise} más limpio.
-    \item \textbf{Forma del resultado.} Devolver \texttt{null} (DEF-5) obliga a usar \texttt{assertNull} y deja al llamante expuesto a \texttt{NullPointerException}. Un valor \texttt{SIN\_BECA} permite tratar todos los resultados igual (\texttt{assertEquals}) y simplifica las pruebas parametrizadas.
+    \item \textbf{Dónde se valida.} Si la validación estuviera en el constructor o en los \textit{setters} de \texttt{Estudiante}, no se podrían crear estudiantes inválidos. Los casos inválidos pasarían a probar UP2, y los de UP1 se limitarían a valores válidos, con un \textit{pairwise} más limpio.
+    \item \textbf{Forma del resultado.} Devolver \texttt{null} cuando no hay beca obligaría a usar \texttt{assertNull} y dejaría al llamante expuesto a \texttt{NullPointerException}. Un valor \texttt{SIN\_BECA} permite tratar todos los resultados igual (\texttt{assertEquals}) y simplifica las pruebas parametrizadas.
     \item \textbf{Testabilidad.} Por otra parte, el diseño del Paso~1 facilita mucho las pruebas en lo esencial: el método solo depende de los \textit{getters} de \texttt{Estudiante}, no tiene estado ni dependencias externas y está separado de la interfaz. Por eso no hace falta ningún \textit{mock} y cada caso se reduce a construir un estudiante y comparar el resultado.
 \end{itemize}
 
