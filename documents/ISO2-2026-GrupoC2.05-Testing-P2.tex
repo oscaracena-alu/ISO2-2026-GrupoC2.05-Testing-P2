@@ -37,12 +37,18 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{longtable}
+\usepackage{xltabular}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{xcolor}
 \usepackage{eurosym}
 \usepackage{listings}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\emergencystretch}{3em}
 
 % Configuración básica de listings para código / pseudocódigo con soporte UTF-8
 \lstset{
@@ -76,8 +82,24 @@
     frame=single,
     rulecolor=\color{gray!40},
     tabsize=2,
-    captionpos=b
+    captionpos=b,
+    backgroundcolor=\color{gray!4}
 }
+
+% Definición de lenguaje para pseudocódigo en español (misma que en el Problema 3)
+\lstdefinelanguage{Pseudocodigo}{
+    morekeywords=[1]{FUNCION,SI,ENTONCES,SINO,FIN,LANZAR,DEVOLVER,Y,O,ES},
+    morekeywords=[2]{REAL,ENTERO,Estudiante,Beca,NULO,NaN,IllegalArgumentException,NotaFueraDeRangoException,GradoDiscapacidadFueraDeRangoException,RentasNegativasException,DistanciaNegativaException,NumeroHermanosNegativoException},
+    morekeywords=[3]{BECA_EXCELENCIA,BECA_RESIDENCIA,BECA_FAMILIA_NUMEROSA,BECA_INCLUSION,SIN_BECA},
+    keywordstyle=[1]\bfseries\color{blue!70!black},
+    keywordstyle=[2]\bfseries\color{teal!60!black},
+    keywordstyle=[3]\color{purple!70!black},
+    sensitive=true,
+    morecomment=[l]{--},
+    morestring=[b]"
+}
+
+\renewcommand{\lstlistingname}{Listado}
 
 % --- Hiperenlaces ---
 \usepackage{hyperref}
@@ -97,6 +119,72 @@
 \fancyhead[R]{\small \textit{\codigoGrupo{} --- Problema \numProblema}}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.5pt}
+\setcounter{secnumdepth}{0}
+
+% --- Cifras del diseño de pruebas ---
+% --- contenido de tablas/cifras.tex ---
+\newcommand{\nValNota}{13}
+\newcommand{\nValRenta}{11}
+\newcommand{\nValDist}{5}
+\newcommand{\nValDisc}{6}
+\newcommand{\nValHerm}{5}
+\newcommand{\nInvNota}{5}
+\newcommand{\nInvRenta}{2}
+\newcommand{\nInvDist}{2}
+\newcommand{\nInvDisc}{4}
+\newcommand{\nInvHerm}{2}
+\newcommand{\nTotNota}{18}
+\newcommand{\nTotRenta}{13}
+\newcommand{\nTotDist}{7}
+\newcommand{\nTotDisc}{10}
+\newcommand{\nTotHerm}{7}
+\newcommand{\nValSum}{40}
+\newcommand{\nInvSum}{15}
+\newcommand{\nTotSum}{55}
+\newcommand{\nTecEQ}{21}
+\newcommand{\nTecAVL}{32}
+\newcommand{\nTecCE}{4}
+\newcommand{\combTotal}{114.660}
+\newcommand{\combTotalMasNulo}{114.661}
+\newcommand{\combValidos}{21.450}
+\newcommand{\combUnInvalido}{65.060}
+\newcommand{\nEUValidos}{13}
+\newcommand{\nEUInvalidos}{16}
+\newcommand{\nEU}{29}
+\newcommand{\nCEComb}{3}
+\newcommand{\nPWValidos}{143}
+\newcommand{\nPWTotal}{159}
+\newcommand{\nPares}{612}
+\newcommand{\cotaPW}{143}
+\newcommand{\nDC}{11}
+\newcommand{\nMCDC}{19}
+\newcommand{\nCondTot}{20}
+\newcommand{\nCondAlc}{19}
+\newcommand{\covEUDec}{100\,\%}
+\newcommand{\covEUMcdc}{85\,\%}
+\newcommand{\covEUDecN}{20/20}
+\newcommand{\covEUMcdcN}{17/20}
+\newcommand{\covPWDec}{100\,\%}
+\newcommand{\covPWMcdc}{95\,\%}
+\newcommand{\covPWDecN}{20/20}
+\newcommand{\covPWMcdcN}{19/20}
+\newcommand{\covEUvDecN}{14/20}
+\newcommand{\covPWvDecN}{14/20}
+\newcommand{\covMCMcdc}{95\,\%}
+\newcommand{\covDCMcdc}{35\,\%}
+\newcommand{\covDCMcdcN}{7/20}
+\newcommand{\redPW}{99{,}3\,\%}
+\newcommand{\pwExc}{27}
+\newcommand{\pwRes}{8}
+\newcommand{\pwFam}{7}
+\newcommand{\pwInc}{30}
+\newcommand{\pwSin}{71}
+\newcommand{\trioEnPW}{no}
+\newcommand{\aetgM}{50}
+\newcommand{\aetgSemilla}{1}
+\newcommand{\pwOrden}{nota (13), renta (11), discapacidad (6), distancia (5), hermanos (5)}
+\newcommand{\faltanEU}{D8.c2, D8.c4, D9.c3}
+\newcommand{\faltanPW}{D8.c2}
 
 % =========================================================================
 % PORTADA
@@ -193,6 +281,20 @@ Se asume que no puede haber ambigüedades en el tipo de beca que se le puede ofr
     \item Utilice excepciones para validar rangos de entrada (notas en $[0, 10]$, rentas y distancias no negativas, porcentajes de discapacidad en $[0, 100]\%$) y controlar el flujo del programa.
 \end{itemize}
 
+\subsection{Suposiciones y Resolución de Ambigüedades}
+\label{sec:suposiciones}
+
+Al analizar el enunciado y la implementación del Paso~1 se han encontrado varias ambigüedades. Siguiendo el principio \textit{es tu diseño, es tu decisión}, se adoptan las siguientes suposiciones, que determinan el resultado esperado de todos los casos de prueba de este documento:
+
+\begin{description}[leftmargin=0.9cm,style=nextline,itemsep=2pt]
+    \item[S1. Solapamiento de reglas.] Un mismo estudiante puede cumplir varias reglas a la vez (por ejemplo, nota 9,2, renta 8.000~\euro{}, 5 hermanos y 60\,\% de discapacidad cumple Excelencia, Familia Numerosa e Inclusión). Para que el resultado sea único se concede \emph{una sola} beca, con la prioridad en el orden en que las presenta el enunciado: Excelencia $>$ Residencia $>$ Familia Numerosa $>$ Inclusión. Es también el orden que sigue la implementación del Paso~1. Si se decidiera otra prioridad, solo cambiaría el resultado esperado de los casos con solapamiento (Tabla~\ref{tab:ce-comb}).
+    \item[S2. Hueco entre 8,4 y 8,5.] La regla de Residencia (``entre 6,5 y 8,4'') y la de Excelencia ($\geq 8{,}5$) dejan sin cubrir las notas del intervalo $(8{,}4;\,8{,}5)$, que existen porque la nota media se suele expresar con dos decimales (p.~ej. 8,45). Se interpreta que la regla de Residencia es $6{,}5 \leq \text{nota} < 8{,}5$, lo que elimina el hueco.
+    \item[S3. Ninguna beca.] Si el estudiante no cumple ninguna regla, el resultado es \textit{Sin beca}. Se recomienda representarlo con un valor \texttt{SIN\_BECA} del enumerado \texttt{Beca} en lugar de \texttt{null}.
+    \item[S4. Dominios válidos.] Nota media real en $[0;\,10]$; renta familiar $\geq 0$ en euros enteros; distancia $\geq 0$ en kilómetros enteros (como en la implementación, de tipo \texttt{long}); grado de discapacidad entero en $[0;\,100]$; número de hermanos entero $\geq 0$. Un valor fuera de su dominio provoca la excepción correspondiente. Para los hermanos negativos se propone \texttt{NumeroHermanosNegativoException} y para un estudiante nulo, \texttt{IllegalArgumentException}.
+    \item[S5. Orden de validación.] Se valida en el orden nota, discapacidad, renta, distancia, hermanos (el de la implementación). Si hay varios valores inválidos solo se lanza la primera excepción, por lo que cada caso de prueba inválido contiene \emph{un único} valor inválido.
+    \item[S6. Granularidad de los valores límite.] Nota: incremento de 0,1 (el enunciado expresa todos sus umbrales con un decimal). Renta: 1~\euro{}. Distancia: 1~km. Discapacidad: 1\,\%. Hermanos: 1.
+\end{description}
+
 % =========================================================================
 % APARTADOS DE LA SECCIÓN ET.02.01
 % =========================================================================
@@ -200,71 +302,939 @@ Se asume que no puede haber ambigüedades en el tipo de beca que se le puede ofr
 \section{Apartado 1: Pseudocódigo del Método o Métodos Identificados}
 \label{sec:apartado1}
 
-A continuación se recoge la propuesta de implementación del método identificado para determinar la tipología de beca:
+El método de interés es \texttt{TipologiaBeca.getTipologiaBeca(Estudiante)}, que concentra toda la lógica de negocio: valida los datos del estudiante y aplica las cuatro reglas. El Listado~\ref{lst:pseudocodigo} recoge su pseudocódigo \emph{tal y como debería comportarse} según el enunciado y las suposiciones S1--S6. Cada decisión se etiqueta como D1--D10; estas etiquetas se usan en los apartados 8 y 9.
 
-\begin{lstlisting}[language=Java, caption={Implementación del método de determinación de becas}, label={lst:pseudocodigo}]
-public class TipologiaBeca {
-    public Beca getTipologiaBeca(Estudiante estudiante) {
-        if (estudiante.getNotaMedia() >= 8.5 && estudiante.getRentaFamiliar() < 30000) {
-            return Beca.Beca_de_Excelencia;
-        } else if (estudiante.getNotaMedia() >= 6.5 && estudiante.getNotaMedia() <= 8.4 
-                && estudiante.getRentaFamiliar() < 20000 && estudiante.getDistancia() > 50) {
-            return Beca.Beca_de_Residencia;
-        } else if (estudiante.getNotaMedia() >= 5 && estudiante.getRentaFamiliar() < 15000 
-                && estudiante.getNHermanos() >= 3) {
-            return Beca.Beca_de_Familia_Numerosa;
-        } else if (estudiante.getGradoDiscapacidad() >= 33 && estudiante.getNotaMedia() >= 5) {
-            return Beca.Beca_de_Inclusion;
-        } else {
-            return null;
-        }
-    }
-}
+\begin{lstlisting}[language=Pseudocodigo, basicstyle=\footnotesize\ttfamily, caption={Pseudocódigo del método \texttt{getTipologiaBeca}.}, label={lst:pseudocodigo}]
+FUNCION getTipologiaBeca(estudiante : Estudiante) : Beca
+    SI estudiante = NULO ENTONCES                          -- D1
+        LANZAR IllegalArgumentException
+    FIN SI
+    nota  <- estudiante.notaMedia          -- REAL en [0, 10]
+    renta <- estudiante.rentaFamiliar      -- ENTERO (euros)
+    dist  <- estudiante.distancia          -- ENTERO (km)
+    disc  <- estudiante.gradoDiscapacidad  -- ENTERO (%)
+    herm  <- estudiante.nHermanos          -- ENTERO
+
+    -- Validación de rangos (S4, S5)
+    SI nota ES NaN O nota < 0 O nota > 10 ENTONCES         -- D2
+        LANZAR NotaFueraDeRangoException
+    FIN SI
+    SI disc < 0 O disc > 100 ENTONCES                      -- D3
+        LANZAR GradoDiscapacidadFueraDeRangoException
+    FIN SI
+    SI renta < 0 ENTONCES                                  -- D4
+        LANZAR RentasNegativasException
+    FIN SI
+    SI dist < 0 ENTONCES                                   -- D5
+        LANZAR DistanciaNegativaException
+    FIN SI
+    SI herm < 0 ENTONCES                                   -- D6
+        LANZAR NumeroHermanosNegativoException
+    FIN SI
+
+    -- Reglas de negocio en orden de prioridad (S1)
+    SI nota >= 8.5 Y renta < 30000 ENTONCES                -- D7
+        DEVOLVER BECA_EXCELENCIA
+    SINO SI nota >= 6.5 Y nota < 8.5 Y renta < 20000
+            Y dist > 50 ENTONCES                           -- D8 (S2)
+        DEVOLVER BECA_RESIDENCIA
+    SINO SI nota >= 5.0 Y renta < 15000 Y herm >= 3 ENTONCES -- D9
+        DEVOLVER BECA_FAMILIA_NUMEROSA
+    SINO SI disc >= 33 Y nota >= 5.0 ENTONCES              -- D10
+        DEVOLVER BECA_INCLUSION
+    SINO
+        DEVOLVER SIN_BECA                                  -- S3
+    FIN SI
+FIN FUNCION
 \end{lstlisting}
 
+La validación de la nota incluye la condición \texttt{nota ES NaN}. Como la nota es un número real, el valor no numérico \texttt{NaN} haría falsas todas las comparaciones y superaría una validación escrita solo como \texttt{nota < 0 O nota > 10}. Ese valor aparece en el apartado~4 como conjetura de errores.
+
+% -------------------------------------------------------------------------
 \section{Apartado 2: Identificación de las Unidades de Prueba}
 \label{sec:apartado2}
 
-\textit{[Identificar y justificar las unidades de prueba (clases y métodos a probar).]}
+Una unidad de prueba es el elemento más pequeño que se puede probar de forma aislada. En el código del Paso~1 se identifican las siguientes:
 
+\begin{table}[H]
+\centering
+\small\renewcommand{\arraystretch}{1.25}
+\caption{Unidades de prueba identificadas.}\label{tab:unidades}
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{4.2cm} Y}
+\toprule
+\textbf{Id} & \textbf{Unidad} & \textbf{Justificación} \\
+\midrule
+UP1 & Método \texttt{getTipologiaBeca} de la clase \texttt{TipologiaBeca} & Unidad principal. Contiene toda la lógica de negocio (validaciones y reglas de asignación) y es el método crítico que la cobertura mínima del 80\,\% debe incluir. Todos los casos de los apartados 4 a 9 se dirigen a ella. \\
+\midrule
+UP2 & Clase \texttt{Estudiante} (constructores, \textit{getters} y \textit{setters}) & Clase de datos sin lógica. El constructor completo y los \textit{getters} se ejercitan de forma indirecta desde UP1. El constructor vacío y los \textit{setters} no los usa UP1, así que el Paso~3 necesitará una prueba sencilla de asignación y lectura para no perder cobertura en JaCoCo. Si la validación se trasladara al constructor o a los \textit{setters}, los valores inválidos del apartado~4 pasarían a probarse sobre esta unidad. \\
+\midrule
+--- & Excepciones (4 clases) y enumerado \texttt{Beca} & No contienen lógica: solo constructores y constantes. Se cubren al comprobar los resultados de UP1 (\texttt{assertThrows}, \texttt{assertEquals}), por lo que no se tratan como unidades independientes. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La interfaz por línea de comandos queda fuera de estas pruebas unitarias: al estar desacoplada de la lógica de dominio, no afecta al diseño de estos casos.
+
+% -------------------------------------------------------------------------
 \section{Apartado 3: Identificación de Variables}
 \label{sec:apartado3}
 
-\textit{[Identificar las variables que se deben tener en cuenta para probar los métodos de interés incluidos en las unidades de prueba.]}
+Las variables que determinan el comportamiento de UP1 son los cinco atributos del estudiante y la propia referencia al objeto. El resultado del método (beca, \textit{Sin beca} o excepción) es la variable de salida que se usa como oráculo.
 
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\caption{Variables de entrada de la unidad UP1.}\label{tab:variables}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.1cm} l l l Y}
+\toprule
+\textbf{Variable} & \textbf{Acceso} & \textbf{Tipo} & \textbf{Dominio válido} & \textbf{Umbrales relevantes} \\
+\midrule
+Nota media & \texttt{getNotaMedia()} & \texttt{double}$^{*}$ & $[0;\,10]$ & 5,0 (Fam.\ Numerosa, Inclusión), 6,5 y 8,5 (Residencia), 8,5 (Excelencia) \\
+Renta familiar & \texttt{getRentaFamiliar()} & \texttt{long} & $\geq 0$ \euro{} & 15.000 (Fam.\ Numerosa), 20.000 (Residencia), 30.000 (Excelencia), todos estrictos ($<$) \\
+Distancia & \texttt{getDistancia()} & \texttt{long} & $\geq 0$ km & 50 (Residencia, estricto: $>$) \\
+Grado de discapacidad & \texttt{getGradoDiscapacidad()} & \texttt{int} & $[0;\,100]$ \% & 33 (Inclusión, $\geq$) \\
+Número de hermanos & \texttt{getNHermanos()} & \texttt{int} & $\geq 0$ & 3 (Fam.\ Numerosa, $\geq$) \\
+Estudiante & parámetro & \texttt{Estudiante} & no nulo & nulo / no nulo \\
+\bottomrule
+\end{tabularx}\\[2pt]
+{\footnotesize $^{*}$ Se trata como número real porque los umbrales del enunciado tienen decimales (5,0; 6,5; 8,5).}
+\end{table}
+
+La nota interviene en las cuatro reglas y la renta en tres. Son, por tanto, las variables con más umbrales y, como se verá, con más valores de prueba.
+
+% -------------------------------------------------------------------------
 \section{Apartado 4: Identificación de Valores de Prueba}
 \label{sec:apartado4}
 
-\textit{[Identificar los valores de prueba para cada una de las variables anteriores usando las tres técnicas vistas en teoría: clases de equivalencia, teoría de los valores límites y conjetura de errores, especificando cuál ha sido usada en cada caso.]}
+Para cada variable se aplican las tres técnicas vistas en teoría. En las tablas se indica, para cada valor, la técnica con la que se ha obtenido:
 
+\begin{itemize}[itemsep=1pt]
+    \item \textbf{CEq, clases de equivalencia.} El dominio se divide en clases válidas (V$_i$) e inválidas (I$_i$) según los umbrales del enunciado, y se toma un valor representativo del interior de cada clase.
+    \item \textbf{AVL, análisis de valores límite.} Para cada frontera entre clases se toman el propio límite y el valor inmediatamente adyacente en la clase vecina, con la granularidad de S6. Se usa la \textbf{variante ligera} (el límite y el valor adyacente, la misma que en el Problema~3) porque el tercer valor (el interior inmediato) pertenece a la misma clase que el límite y no aporta capacidad de detección, mientras que sí multiplica los casos de los apartados 5 a 7.
+    \item \textbf{CE, conjetura de errores.} Valores que, por experiencia o por la lectura del código, tienen probabilidad alta de provocar un fallo.
+\end{itemize}
+
+\subsection{Nota media}
+% --- contenido de tablas/valores_nota.tex ---
+{\small\setlength{\tabcolsep}{4pt}
+\begin{xltabular}{\textwidth}{r l c X}
+\caption{Valores de prueba de la variable \textit{Nota media}.}\label{tab:val-nota}\\
+\toprule
+\textbf{Valor} & \textbf{Clase} & \textbf{Técnica} & \textbf{Justificación} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Valor} & \textbf{Clase} & \textbf{Técnica} & \textbf{Justificación} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$-3$ & I$_1$: $<0$ & CEq & Representante de la clase inválida inferior. \\
+$-0{,}1$ & I$_1$: $<0$ & AVL & Inmediatamente inferior al límite inferior del dominio (0). \\
+0 & V$_1$: $[0;\,5)$ & AVL & Límite inferior del dominio. \\
+2,5 & V$_1$: $[0;\,5)$ & CEq & Representante de las notas que no dan acceso a ninguna beca. \\
+4,9 & V$_1$: $[0;\,5)$ & AVL & Inmediatamente inferior a 5,0 (umbral de Familia Numerosa e Inclusión). \\
+5,0 & V$_2$: $[5;\,6{,}5)$ & AVL & Umbral ($\geq$) de Familia Numerosa e Inclusión. \\
+5,8 & V$_2$: $[5;\,6{,}5)$ & CEq & Representante: solo puede optar a Familia Numerosa o Inclusión. \\
+6,4 & V$_2$: $[5;\,6{,}5)$ & AVL & Inmediatamente inferior a 6,5 (umbral inferior de Residencia). \\
+6,5 & V$_3$: $[6{,}5;\,8{,}5)$ & AVL & Umbral inferior ($\geq$) de Residencia. \\
+7,5 & V$_3$: $[6{,}5;\,8{,}5)$ & CEq & Representante del tramo de Residencia. \\
+8,4 & V$_3$: $[6{,}5;\,8{,}5)$ & AVL & Límite superior literal de Residencia; inmediatamente inferior a 8,5. \\
+8,45 & V$_3$: $[6{,}5;\,8{,}5)$ & CE & Nota con dos decimales situada en el hueco $(8{,}4;\,8{,}5)$ que deja el enunciado (suposición S2). \\
+8,5 & V$_4$: $[8{,}5;\,10]$ & AVL & Umbral ($\geq$) de Excelencia. \\
+9,2 & V$_4$: $[8{,}5;\,10]$ & CEq & Representante del tramo de Excelencia. \\
+10 & V$_4$: $[8{,}5;\,10]$ & AVL & Límite superior del dominio. \\
+10,1 & I$_2$: $>10$ & AVL & Inmediatamente superior al límite superior del dominio. \\
+15 & I$_2$: $>10$ & CEq & Representante de la clase inválida superior. \\
+NaN & I$_3$: no numérico & CE & \texttt{Double.NaN}: toda comparación es falsa, por lo que superaría una validación escrita como \texttt{nota < 0 || nota > 10}. \\
+\end{xltabular}}
+
+\subsection{Renta familiar}
+% --- contenido de tablas/valores_renta.tex ---
+{\small\setlength{\tabcolsep}{4pt}
+\begin{xltabular}{\textwidth}{r l c X}
+\caption{Valores de prueba de la variable \textit{Renta familiar (\euro{})}.}\label{tab:val-renta}\\
+\toprule
+\textbf{Valor} & \textbf{Clase} & \textbf{Técnica} & \textbf{Justificación} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Valor} & \textbf{Clase} & \textbf{Técnica} & \textbf{Justificación} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$-5000$ & I$_1$: $<0$ & CEq & Representante de la clase inválida. \\
+$-1$ & I$_1$: $<0$ & AVL & Inmediatamente inferior al límite inferior (0). \\
+0 & V$_1$: $[0;\,15000)$ & AVL & Límite inferior del dominio. \\
+8000 & V$_1$: $[0;\,15000)$ & CEq & Representante: cumple los tres umbrales de renta. \\
+14999 & V$_1$: $[0;\,15000)$ & AVL & Inmediatamente inferior a 15.000 (umbral estricto de Familia Numerosa). \\
+15000 & V$_2$: $[15000;\,20000)$ & AVL & Umbral de Familia Numerosa (ya no se cumple). \\
+17500 & V$_2$: $[15000;\,20000)$ & CEq & Representante: cumple Residencia y Excelencia, no Familia Numerosa. \\
+19999 & V$_2$: $[15000;\,20000)$ & AVL & Inmediatamente inferior a 20.000 (umbral estricto de Residencia). \\
+20000 & V$_3$: $[20000;\,30000)$ & AVL & Umbral de Residencia (ya no se cumple). \\
+25000 & V$_3$: $[20000;\,30000)$ & CEq & Representante: solo cumple el umbral de Excelencia. \\
+29999 & V$_3$: $[20000;\,30000)$ & AVL & Inmediatamente inferior a 30.000 (umbral estricto de Excelencia). \\
+30000 & V$_4$: $\geq 30000$ & AVL & Umbral de Excelencia (ya no se cumple). \\
+45000 & V$_4$: $\geq 30000$ & CEq & Representante: no cumple ningún umbral de renta. \\
+\end{xltabular}}
+
+\subsection{Distancia al campus}
+% --- contenido de tablas/valores_dist.tex ---
+{\small\setlength{\tabcolsep}{4pt}
+\begin{xltabular}{\textwidth}{r l c X}
+\caption{Valores de prueba de la variable \textit{Distancia (km)}.}\label{tab:val-dist}\\
+\toprule
+\textbf{Valor} & \textbf{Clase} & \textbf{Técnica} & \textbf{Justificación} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Valor} & \textbf{Clase} & \textbf{Técnica} & \textbf{Justificación} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$-10$ & I$_1$: $<0$ & CEq & Representante de la clase inválida. \\
+$-1$ & I$_1$: $<0$ & AVL+CE & Inmediatamente inferior a 0. Además, por conjetura de errores: una validación copiada de otro campo (p.~ej. de la renta) no lo detectaría. \\
+0 & V$_1$: $[0;\,50]$ & AVL & Límite inferior del dominio. \\
+25 & V$_1$: $[0;\,50]$ & CEq & Representante: no da derecho a Residencia. \\
+50 & V$_1$: $[0;\,50]$ & AVL & Límite: ``supera los 50 km'', luego 50 no cumple. \\
+51 & V$_2$: $>50$ & AVL & Primer valor que supera los 50 km. \\
+120 & V$_2$: $>50$ & CEq & Representante de distancia que da derecho a Residencia. \\
+\end{xltabular}}
+
+\subsection{Grado de discapacidad}
+% --- contenido de tablas/valores_disc.tex ---
+{\small\setlength{\tabcolsep}{4pt}
+\begin{xltabular}{\textwidth}{r l c X}
+\caption{Valores de prueba de la variable \textit{Grado de discapacidad (\%)}.}\label{tab:val-disc}\\
+\toprule
+\textbf{Valor} & \textbf{Clase} & \textbf{Técnica} & \textbf{Justificación} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Valor} & \textbf{Clase} & \textbf{Técnica} & \textbf{Justificación} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$-20$ & I$_1$: $<0$ & CEq & Representante de la clase inválida inferior. \\
+$-1$ & I$_1$: $<0$ & AVL & Inmediatamente inferior al límite inferior (0). \\
+0 & V$_1$: $[0;\,33)$ & AVL & Límite inferior del dominio (sin discapacidad). \\
+15 & V$_1$: $[0;\,33)$ & CEq & Representante: discapacidad no suficiente para Inclusión. \\
+32 & V$_1$: $[0;\,33)$ & AVL & Inmediatamente inferior al umbral del 33\,\%. \\
+33 & V$_2$: $[33;\,100]$ & AVL & Umbral ($\geq$) de Inclusión. \\
+60 & V$_2$: $[33;\,100]$ & CEq & Representante: da derecho a Inclusión. \\
+100 & V$_2$: $[33;\,100]$ & AVL & Límite superior del dominio. \\
+101 & I$_2$: $>100$ & AVL & Inmediatamente superior al límite superior. \\
+150 & I$_2$: $>100$ & CEq & Representante de la clase inválida superior. \\
+\end{xltabular}}
+
+\subsection{Número de hermanos}
+% --- contenido de tablas/valores_herm.tex ---
+{\small\setlength{\tabcolsep}{4pt}
+\begin{xltabular}{\textwidth}{r l c X}
+\caption{Valores de prueba de la variable \textit{Número de hermanos}.}\label{tab:val-herm}\\
+\toprule
+\textbf{Valor} & \textbf{Clase} & \textbf{Técnica} & \textbf{Justificación} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Valor} & \textbf{Clase} & \textbf{Técnica} & \textbf{Justificación} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+$-2$ & I$_1$: $<0$ & CEq & Representante de la clase inválida. \\
+$-1$ & I$_1$: $<0$ & AVL+CE & Inmediatamente inferior a 0. Además, por conjetura de errores: el enunciado no menciona este rango, por lo que es fácil olvidar validarlo. \\
+0 & V$_1$: $[0;\,3)$ & AVL & Límite inferior del dominio. \\
+1 & V$_1$: $[0;\,3)$ & CEq & Representante: no es familia numerosa. \\
+2 & V$_1$: $[0;\,3)$ & AVL & Inmediatamente inferior al umbral de 3 hermanos. \\
+3 & V$_2$: $\geq 3$ & AVL & Umbral ($\geq$) de Familia Numerosa. \\
+5 & V$_2$: $\geq 3$ & CEq & Representante de familia numerosa. \\
+\end{xltabular}}
+
+\subsection{Referencia al estudiante y combinaciones (conjetura de errores)}
+
+\begin{itemize}[itemsep=1pt]
+    \item \textbf{Estudiante nulo} (CE): se invoca el método con \texttt{null}. Se espera la excepción \texttt{IllegalArgumentException} (S4) y no una \texttt{NullPointerException}.
+    \item \textbf{Solapamiento de reglas} (CE): el error más probable en un algoritmo de reglas encadenadas es la prioridad. Se añaden los \nCEComb{} casos de la Tabla~\ref{tab:ce-comb}, en los que el estudiante cumple varias becas a la vez. No se obtienen de una sola variable, sino de la combinación de varias.
+\end{itemize}
+
+% --- contenido de tablas/ce_combinaciones.tex ---
+\begin{table}[H]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Casos adicionales de conjetura de errores sobre solapamiento de reglas (suposición S1).}\label{tab:ce-comb}
+\begin{tabularx}{\textwidth}{lrrrrrlX}
+\toprule
+\textbf{Id} & \textbf{Nota} & \textbf{Renta} & \textbf{Dist.} & \textbf{Disc.} & \textbf{Herm.} & \textbf{Resultado esperado} & \textbf{Motivo} \\
+\midrule
+CEC-1 & 9,2 & 8000 & 120 & 60 & 5 & Excelencia & Cumple Excelencia, Familia Numerosa e Inclusión. \\
+CEC-2 & 7,5 & 8000 & 120 & 60 & 5 & Residencia & Cumple Residencia, Familia Numerosa e Inclusión. \\
+CEC-3 & 5,8 & 8000 & 25 & 60 & 5 & Fam.\ Numerosa & Cumple Familia Numerosa e Inclusión. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Resumen de valores de prueba}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Número de valores de prueba por variable.}\label{tab:resumen-valores}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Variable} & \textbf{Válidos} & \textbf{Inválidos} & \textbf{Total} \\
+\midrule
+Nota media & \nValNota & \nInvNota & \nTotNota \\
+Renta familiar & \nValRenta & \nInvRenta & \nTotRenta \\
+Distancia & \nValDist & \nInvDist & \nTotDist \\
+Grado de discapacidad & \nValDisc & \nInvDisc & \nTotDisc \\
+Número de hermanos & \nValHerm & \nInvHerm & \nTotHerm \\
+\midrule
+\textbf{Total} & \nValSum & \nInvSum & \nTotSum \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En total hay \nTotSum{} valores, más el estudiante nulo. Por técnica, \nTecEQ{} proceden de clases de equivalencia, \nTecAVL{} de valores límite y \nTecCE{} de conjetura de errores (a los que se suman, por conjetura de errores, el estudiante nulo y los \nCEComb{} casos de combinación). Dos valores ($-1$ en distancia y en hermanos) se justifican por dos técnicas a la vez.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Leyenda de los resultados esperados de tipo excepción.}\label{tab:leyenda}
+\begin{tabular}{ll}
+\toprule
+\textbf{Abreviatura} & \textbf{Excepción esperada} \\
+\midrule
+\textit{E-Nota} & \texttt{NotaFueraDeRangoException} \\
+\textit{E-Discap.} & \texttt{GradoDiscapacidadFueraDeRangoException} \\
+\textit{E-Renta} & \texttt{RentasNegativasException} \\
+\textit{E-Dist.} & \texttt{DistanciaNegativaException} \\
+\textit{E-Herm.} & \texttt{NumeroHermanosNegativoException} (propuesta, S4) \\
+\textit{E-Nulo} & \texttt{IllegalArgumentException} (S4) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% -------------------------------------------------------------------------
 \section{Apartado 5: Número Máximo Posible de Casos de Prueba (Combinatoria)}
 \label{sec:apartado5}
 
-\textit{[Calcular el número máximo posible de casos de prueba que se podrían generar a partir de los valores de prueba.]}
+El número máximo de casos de prueba es el producto cartesiano de los valores de prueba de todas las variables (criterio \textit{all combinations}):
+\[
+N_{\max} = |V_{\text{nota}}| \cdot |V_{\text{renta}}| \cdot |V_{\text{dist}}| \cdot |V_{\text{disc}}| \cdot |V_{\text{herm}}|
+= \nTotNota \cdot \nTotRenta \cdot \nTotDist \cdot \nTotDisc \cdot \nTotHerm = \textbf{\combTotal}
+\]
+A ellos se suma el caso del estudiante nulo, lo que da \combTotalMasNulo{} casos.
 
+Muchas de esas combinaciones no aportan nada. Por S5, en cuanto hay un valor inválido se lanza la primera excepción y el resto de variables no llega a evaluarse, así que combinar dos valores inválidos no prueba nada nuevo. Por eso se distinguen dos cifras más realistas:
+\begin{itemize}[itemsep=1pt]
+    \item Solo valores válidos: $\nValNota \cdot \nValRenta \cdot \nValDist \cdot \nValDisc \cdot \nValHerm = \combValidos$ casos.
+    \item Como mucho un valor inválido por caso: \combUnInvalido{} casos.
+\end{itemize}
+Incluso en el mejor de los casos, implementar y mantener decenas de miles de pruebas no es viable. Por eso se aplican los criterios de combinación reducidos de los apartados 6 y 7.
+
+% -------------------------------------------------------------------------
 \section{Apartado 6: Conjunto de Casos de Prueba para Cobertura Each-Use}
 \label{sec:apartado6}
 
-\textit{[Definir un conjunto de casos de prueba para cumplir con each use (cada valor al menos una vez).]}
+El criterio \textit{each use} exige que cada valor de prueba aparezca al menos una vez en algún caso. El mínimo de casos es el número de valores de la variable que más tiene. Se aplica por separado a los valores válidos y a los inválidos, porque mezclar varios inválidos en un caso enmascararía errores (S5):
 
+\begin{itemize}[itemsep=1pt]
+    \item \textbf{Válidos:} la nota tiene \nValNota{} valores válidos, así que bastan \nEUValidos{} casos (Tabla~\ref{tab:eu-validos}). Las combinaciones no se han elegido al azar: se han emparejado valores límite entre sí (p.~ej. EU-04 = 5,0 / 14999 / 3 hermanos, EU-07 = 6,5 / 19999 / 51~km) y se ha comprobado que salen los cuatro tipos de beca y el caso \textit{Sin beca}.
+    \item \textbf{Inválidos:} un caso por cada uno de los \nInvSum{} valores inválidos más el estudiante nulo, es decir, \nEUInvalidos{} casos (Tabla~\ref{tab:eu-invalidos}). El resto de variables toma un vector nominal válido.
+\end{itemize}
+
+En total, el conjunto \textit{each use} tiene \textbf{\nEU{} casos}.
+
+% --- contenido de tablas/eachuse_validos.tex ---
+\begin{table}[H]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Casos each-use con valores válidos.}\label{tab:eu-validos}
+\begin{tabular}{lrrrrrl}
+\toprule
+\textbf{Id} & \textbf{Nota} & \textbf{Renta} & \textbf{Dist.} & \textbf{Disc.} & \textbf{Herm.} & \textbf{Resultado esperado} \\
+\midrule
+EU-01 & 0 & 45000 & 0 & 0 & 0 & Sin beca \\
+EU-02 & 2,5 & 30000 & 25 & 100 & 5 & Sin beca \\
+EU-03 & 4,9 & 0 & 50 & 60 & 3 & Sin beca \\
+EU-04 & 5,0 & 14999 & 0 & 0 & 3 & Fam.\ Numerosa \\
+EU-05 & 5,8 & 15000 & 25 & 0 & 5 & Sin beca \\
+EU-06 & 6,4 & 19999 & 120 & 32 & 2 & Sin beca \\
+EU-07 & 6,5 & 19999 & 51 & 15 & 1 & Residencia \\
+EU-08 & 7,5 & 20000 & 120 & 33 & 0 & Inclusión \\
+EU-09 & 8,4 & 17500 & 51 & 0 & 1 & Residencia \\
+EU-10 & 8,45 & 8000 & 120 & 0 & 0 & Residencia \\
+EU-11 & 8,5 & 29999 & 0 & 15 & 2 & Excelencia \\
+EU-12 & 9,2 & 25000 & 50 & 100 & 1 & Excelencia \\
+EU-13 & 10 & 30000 & 25 & 60 & 0 & Inclusión \\
+\bottomrule
+\end{tabular}
+\end{table}
+% --- contenido de tablas/eachuse_invalidos.tex ---
+\begin{table}[H]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Casos each-use con valores inválidos (un único valor inválido por caso; el resto toma el vector nominal 7,5 / 17500 / 120 / 15 / 1).}\label{tab:eu-invalidos}
+\begin{tabular}{lrrrrrl}
+\toprule
+\textbf{Id} & \textbf{Nota} & \textbf{Renta} & \textbf{Dist.} & \textbf{Disc.} & \textbf{Herm.} & \textbf{Resultado esperado} \\
+\midrule
+EUI-01 & $-3$ & 17500 & 120 & 15 & 1 & \textit{E-Nota} \\
+EUI-02 & $-0{,}1$ & 17500 & 120 & 15 & 1 & \textit{E-Nota} \\
+EUI-03 & 10,1 & 17500 & 120 & 15 & 1 & \textit{E-Nota} \\
+EUI-04 & 15 & 17500 & 120 & 15 & 1 & \textit{E-Nota} \\
+EUI-05 & NaN & 17500 & 120 & 15 & 1 & \textit{E-Nota} \\
+EUI-06 & 7,5 & $-5000$ & 120 & 15 & 1 & \textit{E-Renta} \\
+EUI-07 & 7,5 & $-1$ & 120 & 15 & 1 & \textit{E-Renta} \\
+EUI-08 & 7,5 & 17500 & $-10$ & 15 & 1 & \textit{E-Dist.} \\
+EUI-09 & 7,5 & 17500 & $-1$ & 15 & 1 & \textit{E-Dist.} \\
+EUI-10 & 7,5 & 17500 & 120 & $-20$ & 1 & \textit{E-Discap.} \\
+EUI-11 & 7,5 & 17500 & 120 & $-1$ & 1 & \textit{E-Discap.} \\
+EUI-12 & 7,5 & 17500 & 120 & 101 & 1 & \textit{E-Discap.} \\
+EUI-13 & 7,5 & 17500 & 120 & 150 & 1 & \textit{E-Discap.} \\
+EUI-14 & 7,5 & 17500 & 120 & 15 & $-2$ & \textit{E-Herm.} \\
+EUI-15 & 7,5 & 17500 & 120 & 15 & $-1$ & \textit{E-Herm.} \\
+EUI-16 & \multicolumn{5}{c}{\texttt{estudiante = null}} & \textit{E-Nulo} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% -------------------------------------------------------------------------
 \section{Apartado 7: Conjunto de Casos de Prueba para Cobertura Pairwise (PICT)}
 \label{sec:apartado7}
 
-\textit{[Definir conjuntos de prueba para alcanzar cobertura pairwise usando el algoritmo explicado en clase y comprobar/comparar los resultados con el programa PICT.]}
+El criterio \textit{pairwise} exige que cada par de valores de dos variables distintas aparezca en al menos un caso. Se aplica a los valores válidos; los inválidos se prueban de uno en uno, igual que en el apartado anterior.
 
+\subsection{Algoritmo aplicado}
+
+Se ha seguido la estrategia constructiva \textbf{AETG} (\textit{Automatic Efficient Test Generator}), la misma que en el Problema~3. Los casos se construyen de uno en uno hasta visitar todos los pares:
+
+\begin{enumerate}[itemsep=2pt]
+    \item Para cada valor de cada variable se cuenta en cuántos pares todavía no visitados aparece. El caso nuevo empieza por el valor con más pares pendientes.
+    \item El resto de variables se recorre en orden aleatorio y a cada una se le asigna el valor que visita más pares nuevos junto con los valores ya elegidos.
+    \item Se generan \aetgM{} candidatos de esta forma y se añade al conjunto el que visita más pares nuevos.
+    \item Se repite hasta que no quedan pares por visitar. La semilla aleatoria es fija (\aetgSemilla), así que el resultado es reproducible.
+\end{enumerate}
+
+Entre los valores válidos hay \nPares{} pares que cubrir. Ordenando las variables por número de valores (\pwOrden), la cota inferior teórica es el producto de las dos primeras: $\nValNota \times \nValRenta = \cotaPW$ casos, porque hay que cubrir todos los pares nota--renta.
+
+AETG ha generado \textbf{\nPWValidos{} casos}, que cubren los \nPares{} pares. La cifra coincide con la cota inferior, así que el conjunto es óptimo. En el anexo los casos aparecen ordenados por nota y renta para facilitar su lectura.
+
+Si se añaden los \nEUInvalidos{} casos inválidos (los mismos de la Tabla~\ref{tab:eu-invalidos}), el conjunto completo tiene \textbf{\nPWTotal{} casos}. La tabla completa está en el Anexo~A. Los resultados esperados se reparten así: \pwExc{} Excelencia, \pwRes{} Residencia, \pwFam{} Familia Numerosa, \pwInc{} Inclusión y \pwSin{} \textit{Sin beca}.
+
+\subsection{Comprobación}
+
+La generación y la comprobación se han automatizado con un script que implementa AETG y verifica que el conjunto contiene los \nPares{} pares. Además, una segunda implementación independiente en Java lo ha vuelto a comprobar (Anexo~B).
+
+Para contrastar el resultado con PICT, igual que en el Problema~3, se incluye el modelo \texttt{modelo\_p2.txt} con los mismos valores válidos. Se ejecuta con \texttt{pict modelo\_p2.txt > pairwise\_p2.tsv}. Cualquier herramienta, PICT incluida, necesitará al menos \cotaPW{} casos por el argumento anterior.
+
+Los valores inválidos no se incluyen en el modelo. Combinados libremente con los demás, la mayoría de los casos terminarían en una excepción y el resto de valores de esos casos no llegaría a evaluarse (S5).
+
+% -------------------------------------------------------------------------
 \section{Apartado 8: Cobertura de Decisiones}
 \label{sec:apartado8}
 
-\textit{[Para los trozos de código que incluyan decisiones, proponer el conjunto de casos de prueba para alcanzar cobertura de decisiones.]}
+La cobertura de decisiones exige que cada decisión del código tome al menos una vez el valor verdadero y otra el falso. El pseudocódigo del Listado~\ref{lst:pseudocodigo} tiene 10 decisiones (D1--D10). Como están encadenadas y cada una que resulta verdadera termina el método (lanzando una excepción o devolviendo una beca), cada valor verdadero corresponde a una salida distinta. Hay 11 salidas: 6 excepciones, 4 becas y \textit{Sin beca}. Por tanto, el mínimo es \textbf{\nDC{} casos}, y los valores falsos de cada decisión se obtienen de paso en los casos que llegan más lejos.
 
+% --- contenido de tablas/decisiones_casos.tex ---
+\begin{table}[H]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Casos para cobertura de decisiones (resto de variables: vector nominal en los casos con valor inválido).}\label{tab:dc-casos}
+\begin{tabular}{lrrrrrl}
+\toprule
+\textbf{Id} & \textbf{Nota} & \textbf{Renta} & \textbf{Dist.} & \textbf{Disc.} & \textbf{Herm.} & \textbf{Resultado esperado} \\
+\midrule
+DC-01 & \multicolumn{5}{c}{\texttt{estudiante = null}} & \textit{E-Nulo} \\
+DC-02 & $-3$ & 17500 & 120 & 15 & 1 & \textit{E-Nota} \\
+DC-03 & 7,5 & 17500 & 120 & $-20$ & 1 & \textit{E-Discap.} \\
+DC-04 & 7,5 & $-5000$ & 120 & 15 & 1 & \textit{E-Renta} \\
+DC-05 & 7,5 & 17500 & $-10$ & 15 & 1 & \textit{E-Dist.} \\
+DC-06 & 7,5 & 17500 & 120 & 15 & $-2$ & \textit{E-Herm.} \\
+DC-07 & 9,2 & 25000 & 25 & 15 & 1 & Excelencia \\
+DC-08 & 7,5 & 17500 & 120 & 15 & 1 & Residencia \\
+DC-09 & 5,8 & 8000 & 25 & 15 & 5 & Fam.\ Numerosa \\
+DC-10 & 5,8 & 25000 & 25 & 60 & 1 & Inclusión \\
+DC-11 & 2,5 & 25000 & 25 & 15 & 1 & Sin beca \\
+\bottomrule
+\end{tabular}
+\end{table}
+% --- contenido de tablas/decisiones_matriz.tex ---
+\begin{table}[H]
+\centering
+\small\setlength{\tabcolsep}{4.5pt}
+\caption{Valor que toma cada decisión en cada caso (T/F; -- = no se evalúa).}\label{tab:dc-matriz}
+\begin{tabular}{lccccccccccl}
+\toprule
+\textbf{Caso} & \textbf{D1} & \textbf{D2} & \textbf{D3} & \textbf{D4} & \textbf{D5} & \textbf{D6} & \textbf{D7} & \textbf{D8} & \textbf{D9} & \textbf{D10} & \textbf{Salida} \\
+\midrule
+DC-01 & T & -- & -- & -- & -- & -- & -- & -- & -- & -- & \textit{E-Nulo} \\
+DC-02 & F & T & -- & -- & -- & -- & -- & -- & -- & -- & \textit{E-Nota} \\
+DC-03 & F & F & T & -- & -- & -- & -- & -- & -- & -- & \textit{E-Discap.} \\
+DC-04 & F & F & F & T & -- & -- & -- & -- & -- & -- & \textit{E-Renta} \\
+DC-05 & F & F & F & F & T & -- & -- & -- & -- & -- & \textit{E-Dist.} \\
+DC-06 & F & F & F & F & F & T & -- & -- & -- & -- & \textit{E-Herm.} \\
+DC-07 & F & F & F & F & F & F & T & -- & -- & -- & Excelencia \\
+DC-08 & F & F & F & F & F & F & F & T & -- & -- & Residencia \\
+DC-09 & F & F & F & F & F & F & F & F & T & -- & Fam.\ Numerosa \\
+DC-10 & F & F & F & F & F & F & F & F & F & T & Inclusión \\
+DC-11 & F & F & F & F & F & F & F & F & F & F & Sin beca \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Con estos \nDC{} casos se cubren las 20 salidas posibles (10 decisiones $\times$ 2), es decir, el 100\,\% de cobertura de decisiones \emph{sobre el pseudocódigo}.
+
+% -------------------------------------------------------------------------
 \section{Apartado 9: Cobertura MC/DC}
 \label{sec:apartado9}
 
-\textit{[Para los trozos de código que incluyan decisiones, proponer el conjunto de casos de prueba para alcanzar cobertura MC/DC.]}
+La cobertura MC/DC (\textit{Modified Condition/Decision Coverage}) exige, además de la de decisiones, que cada condición de una decisión demuestre que afecta por sí sola al resultado. Para ello hacen falta dos casos que solo difieran en esa condición y en el resultado de la decisión. Para una decisión con $n$ condiciones unidas por Y (o por O) bastan $n+1$ casos: uno con todas las condiciones a favor y uno por cada condición que cambia.
 
+\subsection{Tablas de verdad por decisión}
+
+En cada tabla se indican los casos usados, el valor de cada condición (T/F) y el resultado de la decisión. Debajo aparece el par de casos que demuestra la independencia de cada condición. Los casos son los de la Tabla~\ref{tab:mc-casos}.
+
+\vspace{6pt}
+% --- contenido de tablas/mcdc_tablas.tex ---
+\begin{minipage}[t]{0.48\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\textbf{Decisión D1}\\[2pt]
+\begin{tabular}{lcc}
+\toprule
+\textbf{Caso} & \textbf{c$_1$} & \textbf{D1} \\
+\midrule
+MC-10 & F & F \\
+MC-01 & T & T \\
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize\raggedright c$_1$ = est.\ $=$ nulo $\Rightarrow$ (MC-10, MC-01)\end{minipage}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\textbf{Decisión D2}\\[2pt]
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Caso} & \textbf{c$_1$} & \textbf{c$_2$} & \textbf{c$_3$} & \textbf{D2} \\
+\midrule
+MC-10 & F & F & F & F \\
+MC-04 & T & F & F & T \\
+MC-02 & F & T & F & T \\
+MC-03 & F & F & T & T \\
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize\raggedright c$_1$ = nota es NaN $\Rightarrow$ (MC-10, MC-04)\\ c$_2$ = nota $<0$ $\Rightarrow$ (MC-10, MC-02)\\ c$_3$ = nota $>10$ $\Rightarrow$ (MC-10, MC-03)\end{minipage}
+\end{minipage}
+\par\vspace{10pt}
+\begin{minipage}[t]{0.48\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\textbf{Decisión D3}\\[2pt]
+\begin{tabular}{lccc}
+\toprule
+\textbf{Caso} & \textbf{c$_1$} & \textbf{c$_2$} & \textbf{D3} \\
+\midrule
+MC-10 & F & F & F \\
+MC-05 & T & F & T \\
+MC-06 & F & T & T \\
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize\raggedright c$_1$ = disc.\ $<0$ $\Rightarrow$ (MC-10, MC-05)\\ c$_2$ = disc.\ $>100$ $\Rightarrow$ (MC-10, MC-06)\end{minipage}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\textbf{Decisión D4}\\[2pt]
+\begin{tabular}{lcc}
+\toprule
+\textbf{Caso} & \textbf{c$_1$} & \textbf{D4} \\
+\midrule
+MC-10 & F & F \\
+MC-07 & T & T \\
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize\raggedright c$_1$ = renta $<0$ $\Rightarrow$ (MC-10, MC-07)\end{minipage}
+\end{minipage}
+\par\vspace{10pt}
+\begin{minipage}[t]{0.48\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\textbf{Decisión D5}\\[2pt]
+\begin{tabular}{lcc}
+\toprule
+\textbf{Caso} & \textbf{c$_1$} & \textbf{D5} \\
+\midrule
+MC-10 & F & F \\
+MC-08 & T & T \\
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize\raggedright c$_1$ = dist.\ $<0$ $\Rightarrow$ (MC-10, MC-08)\end{minipage}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\textbf{Decisión D6}\\[2pt]
+\begin{tabular}{lcc}
+\toprule
+\textbf{Caso} & \textbf{c$_1$} & \textbf{D6} \\
+\midrule
+MC-10 & F & F \\
+MC-09 & T & T \\
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize\raggedright c$_1$ = herm.\ $<0$ $\Rightarrow$ (MC-10, MC-09)\end{minipage}
+\end{minipage}
+\par\vspace{10pt}
+\begin{minipage}[t]{0.48\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\textbf{Decisión D7}\\[2pt]
+\begin{tabular}{lccc}
+\toprule
+\textbf{Caso} & \textbf{c$_1$} & \textbf{c$_2$} & \textbf{D7} \\
+\midrule
+MC-10 & T & T & T \\
+MC-11 & T & F & F \\
+MC-12 & F & T & F \\
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize\raggedright c$_1$ = nota $\geq 8{,}5$ $\Rightarrow$ (MC-10, MC-12)\\ c$_2$ = renta $<30000$ $\Rightarrow$ (MC-10, MC-11)\end{minipage}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\textbf{Decisión D8}\\[2pt]
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Caso} & \textbf{c$_1$} & \textbf{c$_2$} & \textbf{c$_3$} & \textbf{c$_4$} & \textbf{D8} \\
+\midrule
+MC-12 & T & T & T & T & T \\
+MC-13 & F & T & T & T & F \\
+MC-14 & T & T & F & T & F \\
+MC-15 & T & T & T & F & F \\
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize\raggedright c$_1$ = nota $\geq 6{,}5$ $\Rightarrow$ (MC-12, MC-13)\\ c$_2$ = nota $<8{,}5$ $\Rightarrow$ \textbf{no alcanzable}\\ c$_3$ = renta $<20000$ $\Rightarrow$ (MC-12, MC-14)\\ c$_4$ = dist.\ $>50$ $\Rightarrow$ (MC-12, MC-15)\end{minipage}
+\end{minipage}
+\par\vspace{10pt}
+\begin{minipage}[t]{0.48\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\textbf{Decisión D9}\\[2pt]
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Caso} & \textbf{c$_1$} & \textbf{c$_2$} & \textbf{c$_3$} & \textbf{D9} \\
+\midrule
+MC-16 & T & T & T & T \\
+MC-17 & F & T & T & F \\
+MC-18 & T & F & T & F \\
+MC-19 & T & T & F & F \\
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize\raggedright c$_1$ = nota $\geq 5$ $\Rightarrow$ (MC-16, MC-17)\\ c$_2$ = renta $<15000$ $\Rightarrow$ (MC-16, MC-18)\\ c$_3$ = herm.\ $\geq 3$ $\Rightarrow$ (MC-16, MC-19)\end{minipage}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering\small\setlength{\tabcolsep}{4pt}
+\textbf{Decisión D10}\\[2pt]
+\begin{tabular}{lccc}
+\toprule
+\textbf{Caso} & \textbf{c$_1$} & \textbf{c$_2$} & \textbf{D10} \\
+\midrule
+MC-11 & T & T & T \\
+MC-14 & F & T & F \\
+MC-17 & T & F & F \\
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{minipage}{0.95\linewidth}\footnotesize\raggedright c$_1$ = disc.\ $\geq 33$ $\Rightarrow$ (MC-11, MC-14)\\ c$_2$ = nota $\geq 5$ $\Rightarrow$ (MC-11, MC-17)\end{minipage}
+\end{minipage}
+\par\vspace{10pt}
+
+\subsection{Condición no alcanzable en D8}
+
+La condición c$_2$ de D8 (nota $<8{,}5$) no puede demostrar su independencia. Para ello haría falta un caso con nota $\geq 8{,}5$, renta $<20000$ y distancia $>50$ que llegase a D8. Pero con esa nota y esa renta (que también es $<30000$) D7 es verdadera y el método devuelve Excelencia antes de evaluar D8. Es decir, por el orden de las reglas (S1) esa condición es \emph{redundante}: cuando D8 se evalúa con renta $<20000$, la nota ya es necesariamente menor que 8,5.
+
+Se ha decidido mantener la condición en el código porque hace que la regla de Residencia se lea igual que en el enunciado y la protege si algún día se cambia el orden de las reglas. Como consecuencia, la cobertura MC/DC máxima alcanzable es de \nCondAlc{} de \nCondTot{} condiciones (\covMCMcdc). La alternativa sería eliminarla y obtener el 100\,\%, a costa de que la regla dependa implícitamente del orden.
+
+Las tablas muestran el valor teórico de todas las condiciones. En Java, \texttt{\&\&} y \texttt{||} se evalúan en cortocircuito, así que algunas condiciones no llegan a evaluarse. Los pares elegidos siguen siendo válidos en ese caso: en cada uno, la condición que cambia es la que determina el resultado (MC/DC con enmascaramiento).
+
+\subsection{Conjunto de casos MC/DC}
+
+Combinando los casos de todas las decisiones, de modo que un mismo caso sirva para varias, se obtiene un conjunto de \textbf{\nMCDC{} casos}:
+
+% --- contenido de tablas/mcdc_casos.tex ---
+\begin{table}[H]
+\centering
+\small\setlength{\tabcolsep}{4pt}
+\caption{Conjunto de casos para cobertura MC/DC.}\label{tab:mc-casos}
+\begin{tabular}{lrrrrrl}
+\toprule
+\textbf{Id} & \textbf{Nota} & \textbf{Renta} & \textbf{Dist.} & \textbf{Disc.} & \textbf{Herm.} & \textbf{Resultado esperado} \\
+\midrule
+MC-01 & \multicolumn{5}{c}{\texttt{estudiante = null}} & \textit{E-Nulo} \\
+MC-02 & $-0{,}1$ & 17500 & 120 & 15 & 1 & \textit{E-Nota} \\
+MC-03 & 10,1 & 17500 & 120 & 15 & 1 & \textit{E-Nota} \\
+MC-04 & NaN & 17500 & 120 & 15 & 1 & \textit{E-Nota} \\
+MC-05 & 7,5 & 17500 & 120 & $-1$ & 1 & \textit{E-Discap.} \\
+MC-06 & 7,5 & 17500 & 120 & 101 & 1 & \textit{E-Discap.} \\
+MC-07 & 7,5 & $-1$ & 120 & 15 & 1 & \textit{E-Renta} \\
+MC-08 & 7,5 & 17500 & $-1$ & 15 & 1 & \textit{E-Dist.} \\
+MC-09 & 7,5 & 17500 & 120 & 15 & $-1$ & \textit{E-Herm.} \\
+MC-10 & 9,2 & 25000 & 25 & 15 & 1 & Excelencia \\
+MC-11 & 9,2 & 45000 & 25 & 60 & 1 & Inclusión \\
+MC-12 & 7,5 & 17500 & 120 & 15 & 1 & Residencia \\
+MC-13 & 6,4 & 17500 & 120 & 15 & 1 & Sin beca \\
+MC-14 & 7,5 & 25000 & 120 & 15 & 1 & Sin beca \\
+MC-15 & 7,5 & 17500 & 50 & 15 & 1 & Sin beca \\
+MC-16 & 5,8 & 8000 & 25 & 15 & 5 & Fam.\ Numerosa \\
+MC-17 & 4,9 & 8000 & 25 & 60 & 5 & Sin beca \\
+MC-18 & 5,8 & 15000 & 25 & 15 & 5 & Sin beca \\
+MC-19 & 5,8 & 8000 & 25 & 15 & 2 & Sin beca \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% -------------------------------------------------------------------------
 \section{Apartado 10: Comentarios, Cobertura Alcanzada e Influencia de la Implementación}
 \label{sec:apartado10}
 
-\textit{[Comentar los resultados del número de casos de prueba conseguidos en los apartados 4, 5 y 6: ¿qué podría decirse de la cobertura alcanzada? ¿En qué medida la implementación del programa influye en el diseño e implementación de los casos de prueba?]}
+\subsection{Número de casos obtenidos}
+
+\begin{table}[H]
+\centering
+\small\renewcommand{\arraystretch}{1.2}
+\caption{Comparación de los conjuntos de casos. La cobertura se ha medido sobre el pseudocódigo del apartado 1 con el script de apoyo (20 salidas de decisión y \nCondTot{} condiciones).}\label{tab:comparacion}
+\begin{tabular}{lrcc}
+\toprule
+\textbf{Criterio} & \textbf{N.º casos} & \textbf{Decisiones} & \textbf{Condiciones MC/DC} \\
+\midrule
+Todas las combinaciones (ap.\ 5) & \combTotalMasNulo & 20/20 (100\,\%) & \nCondAlc/\nCondTot{} (\covMCMcdc) \\
+\textit{Each use} (ap.\ 6) & \nEU & \covEUDecN{} (\covEUDec) & \covEUMcdcN{} (\covEUMcdc) \\
+\textit{Pairwise} + inválidos (ap.\ 7) & \nPWTotal & \covPWDecN{} (\covPWDec) & \covPWMcdcN{} (\covPWMcdc) \\
+Decisiones (ap.\ 8) & \nDC & 20/20 (100\,\%) & \covDCMcdcN{} (\covDCMcdc) \\
+MC/DC (ap.\ 9) & \nMCDC & 20/20 (100\,\%) & \nCondAlc/\nCondTot{} (\covMCMcdc) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}[itemsep=3pt]
+    \item \textbf{Apartado 4.} Cinco variables con entre 2 y 5 fronteras de clase cada una generan \nTotSum{} valores de prueba. La nota acumula \nTotNota{} porque participa en las cuatro reglas, y es la que fija el tamaño mínimo de \textit{each use} y, junto con la renta, el de \textit{pairwise}.
+    \item \textbf{Apartado 5.} Esos valores dan \combTotal{} combinaciones: una explosión combinatoria que hace inviable el criterio \textit{all combinations}, incluso quedándose solo con los válidos (\combValidos).
+    \item \textbf{Apartado 6.} \textit{Each use} reduce el conjunto a \nEU{} casos, más de un 99,9\,\% menos. Garantiza que cada valor se usa al menos una vez, pero \emph{no} garantiza nada sobre las interacciones entre variables. Por sí solos, los \nEUValidos{} casos válidos solo cubren \covEUvDecN{} salidas de decisión (nunca hacen verdadera una validación). Con los inválidos se llega al 100\,\% de decisiones, pero el MC/DC se queda en \covEUMcdcN{}: faltan las condiciones \faltanEU. Además, la cobertura que se obtiene depende de cómo se elijan las combinaciones a mano: un \textit{each use} hecho al azar podría no producir ninguna Beca de Familia Numerosa.
+    \item \textbf{Pairwise.} Con \nPWValidos{} casos válidos (un \redPW{} menos que las \combValidos{} combinaciones de valores válidos), más los \nEUInvalidos{} inválidos, cubre todas las interacciones de dos variables y, sin haberse diseñado para ello, alcanza el máximo MC/DC posible (\covPWMcdcN). Sin embargo, las reglas de Residencia y Familia Numerosa dependen de \emph{tres} variables a la vez, y \textit{pairwise} no garantiza las combinaciones de tres. Por ejemplo, la combinación límite 6,5 / 19999 / 51~km no aparece en el conjunto (sí en \textit{each use}, EU-07), y solo \pwFam{} de los \nPWValidos{} casos válidos terminan en Familia Numerosa.
+    \item \textbf{Caja blanca frente a caja negra.} Los conjuntos de decisiones (\nDC) y MC/DC (\nMCDC) son mucho más pequeños y aseguran la cobertura estructural, pero usan valores representativos y no recorren sistemáticamente los límites. Ningún criterio es suficiente por sí solo. Para el Paso~3 se recomienda implementar como pruebas parametrizadas el conjunto \textit{pairwise} (que incluye los inválidos), el MC/DC y los \nCEComb{} casos de solapamiento. Con ello se supera con holgura el 80\,\% de cobertura exigido.
+\end{itemize}
+
+\subsection{Influencia de la implementación en el diseño y la implementación de las pruebas}
+
+La implementación condiciona las pruebas de forma muy directa:
+
+\begin{itemize}[itemsep=3pt]
+    \item \textbf{Tipos de datos.} El diseño de los valores límite depende de cómo se represente cada dato. Si la nota se guardara en un tipo entero, los valores límite decimales (4,9; 6,4; 6,5; 8,4; 8,45; 8,5) no se podrían ni siquiera escribir en JUnit, y quedarían sin probar justo los casos más propensos a fallar.
+    \item \textbf{Errores de codificación y cobertura inalcanzable.} Una validación duplicada o copiada de otro campo crearía una rama que nunca puede ejecutarse, y por muchos casos que se diseñen JaCoCo no marcaría el 100\,\% de ramas. Los valores de conjetura de errores (distancia y hermanos $-1$) están pensados para detectar este tipo de fallos.
+    \item \textbf{Estructura de control.} La cadena \textit{if--else if} fija la prioridad entre becas (S1) y hace redundante la condición nota $<8{,}5$, lo que impide el 100\,\% de MC/DC. Otra estructura, por ejemplo evaluar todas las reglas y quedarse con la de más prioridad, produciría otras decisiones y otros casos.
+    \item \textbf{Dónde se valida.} Si la validación estuviera en el constructor o en los \textit{setters} de \texttt{Estudiante}, no se podrían crear estudiantes inválidos. Los casos inválidos pasarían a probar UP2, y los de UP1 se limitarían a valores válidos, con un \textit{pairwise} más limpio.
+    \item \textbf{Forma del resultado.} Devolver \texttt{null} cuando no hay beca obligaría a usar \texttt{assertNull} y dejaría al llamante expuesto a \texttt{NullPointerException}. Un valor \texttt{SIN\_BECA} permite tratar todos los resultados igual (\texttt{assertEquals}) y simplifica las pruebas parametrizadas.
+    \item \textbf{Testabilidad.} Por otra parte, el diseño del Paso~1 facilita mucho las pruebas en lo esencial: el método solo depende de los \textit{getters} de \texttt{Estudiante}, no tiene estado ni dependencias externas y está separado de la interfaz. Por eso no hace falta ningún \textit{mock} y cada caso se reduce a construir un estudiante y comparar el resultado.
+\end{itemize}
+
+\subsection{Resultados de ejecución y cobertura real (pendiente del Paso 3)}
+
+\begin{quote}
+\textit{[Sección pendiente de completar tras la implementación y ejecución de las pruebas unitarias en JUnit~5 por parte del Sub-equipo~1 en la rama \texttt{hotfix}.]}
+\end{quote}
+
+\begin{itemize}
+    \item \textbf{Resultados de Surefire:} \textit{[Total de pruebas ejecutadas, superadas y fallidas.]}
+    \item \textbf{Cobertura medida por JaCoCo:} \textit{[Porcentaje de instrucciones, ramas, líneas y métodos en \texttt{TipologiaBeca} (objetivo $\ge 80\%$).]}
+    \item \textbf{Influencia en la implementación de los tests JUnit:} \textit{[Observaciones sobre dificultades prácticas, aserciones de excepciones o refactorizaciones detectadas al codificar los casos en Java.]}
+\end{itemize}
+
+% =========================================================================
+% ANEXOS
+% =========================================================================
+\clearpage
+\appendix
+\section{Anexo A: Conjunto Pairwise Completo}
+\label{anexo:pairwise}
+
+Casos válidos generados con AETG (apartado 7). Los \nEUInvalidos{} casos inválidos que lo completan hasta \nPWTotal{} son los de la Tabla~\ref{tab:eu-invalidos} (identificados como PWI-01--PWI-\nEUInvalidos{} en \texttt{casos/pairwise.csv}).
+
+{\singlespacing
+% --- contenido de tablas/pairwise_completo.tex ---
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.0}
+\begin{longtable}{lrrrrrl}
+\caption{Conjunto pairwise completo (valores válidos, 143 casos) generado con AETG.}\label{tab:pw-completo}\\
+\toprule
+\textbf{Id} & \textbf{Nota} & \textbf{Renta} & \textbf{Dist.} & \textbf{Disc.} & \textbf{Herm.} & \textbf{Resultado esperado} \\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\textit{(continuación)}}\\
+\toprule
+\textbf{Id} & \textbf{Nota} & \textbf{Renta} & \textbf{Dist.} & \textbf{Disc.} & \textbf{Herm.} & \textbf{Resultado esperado} \\
+\midrule
+\endhead
+\midrule \multicolumn{7}{r}{\textit{(continúa)}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+PW-001 & 0 & 0 & 50 & 32 & 3 & Sin beca \\
+PW-002 & 0 & 8000 & 51 & 0 & 5 & Sin beca \\
+PW-003 & 0 & 14999 & 50 & 33 & 3 & Sin beca \\
+PW-004 & 0 & 15000 & 50 & 15 & 2 & Sin beca \\
+PW-005 & 0 & 17500 & 0 & 60 & 1 & Sin beca \\
+PW-006 & 0 & 19999 & 51 & 32 & 1 & Sin beca \\
+PW-007 & 0 & 20000 & 25 & 33 & 3 & Sin beca \\
+PW-008 & 0 & 25000 & 120 & 100 & 0 & Sin beca \\
+PW-009 & 0 & 29999 & 50 & 33 & 1 & Sin beca \\
+PW-010 & 0 & 30000 & 120 & 60 & 2 & Sin beca \\
+PW-011 & 0 & 45000 & 50 & 33 & 3 & Sin beca \\
+PW-012 & 2,5 & 0 & 51 & 15 & 1 & Sin beca \\
+PW-013 & 2,5 & 8000 & 0 & 60 & 3 & Sin beca \\
+PW-014 & 2,5 & 14999 & 51 & 60 & 2 & Sin beca \\
+PW-015 & 2,5 & 15000 & 120 & 60 & 5 & Sin beca \\
+PW-016 & 2,5 & 17500 & 51 & 32 & 1 & Sin beca \\
+PW-017 & 2,5 & 19999 & 120 & 32 & 0 & Sin beca \\
+PW-018 & 2,5 & 20000 & 120 & 0 & 0 & Sin beca \\
+PW-019 & 2,5 & 25000 & 25 & 33 & 5 & Sin beca \\
+PW-020 & 2,5 & 29999 & 0 & 60 & 2 & Sin beca \\
+PW-021 & 2,5 & 30000 & 50 & 100 & 2 & Sin beca \\
+PW-022 & 2,5 & 45000 & 0 & 0 & 2 & Sin beca \\
+PW-023 & 4,9 & 0 & 120 & 0 & 1 & Sin beca \\
+PW-024 & 4,9 & 8000 & 51 & 100 & 2 & Sin beca \\
+PW-025 & 4,9 & 14999 & 0 & 33 & 2 & Sin beca \\
+PW-026 & 4,9 & 15000 & 120 & 32 & 1 & Sin beca \\
+PW-027 & 4,9 & 17500 & 51 & 15 & 2 & Sin beca \\
+PW-028 & 4,9 & 19999 & 50 & 60 & 0 & Sin beca \\
+PW-029 & 4,9 & 20000 & 51 & 15 & 5 & Sin beca \\
+PW-030 & 4,9 & 25000 & 51 & 15 & 2 & Sin beca \\
+PW-031 & 4,9 & 29999 & 0 & 60 & 2 & Sin beca \\
+PW-032 & 4,9 & 30000 & 120 & 33 & 5 & Sin beca \\
+PW-033 & 4,9 & 45000 & 25 & 0 & 3 & Sin beca \\
+PW-034 & 5,0 & 0 & 25 & 32 & 0 & Sin beca \\
+PW-035 & 5,0 & 8000 & 51 & 33 & 3 & Fam.\ Numerosa \\
+PW-036 & 5,0 & 14999 & 120 & 100 & 3 & Fam.\ Numerosa \\
+PW-037 & 5,0 & 15000 & 50 & 33 & 5 & Inclusión \\
+PW-038 & 5,0 & 17500 & 120 & 15 & 2 & Sin beca \\
+PW-039 & 5,0 & 19999 & 50 & 0 & 2 & Sin beca \\
+PW-040 & 5,0 & 20000 & 120 & 100 & 1 & Inclusión \\
+PW-041 & 5,0 & 25000 & 51 & 60 & 2 & Inclusión \\
+PW-042 & 5,0 & 29999 & 0 & 0 & 1 & Sin beca \\
+PW-043 & 5,0 & 30000 & 50 & 32 & 0 & Sin beca \\
+PW-044 & 5,0 & 45000 & 120 & 0 & 5 & Sin beca \\
+PW-045 & 5,8 & 0 & 25 & 60 & 3 & Fam.\ Numerosa \\
+PW-046 & 5,8 & 8000 & 51 & 15 & 0 & Sin beca \\
+PW-047 & 5,8 & 14999 & 51 & 15 & 0 & Sin beca \\
+PW-048 & 5,8 & 15000 & 120 & 60 & 0 & Inclusión \\
+PW-049 & 5,8 & 17500 & 25 & 0 & 1 & Sin beca \\
+PW-050 & 5,8 & 19999 & 0 & 33 & 2 & Inclusión \\
+PW-051 & 5,8 & 20000 & 51 & 100 & 5 & Inclusión \\
+PW-052 & 5,8 & 25000 & 50 & 32 & 3 & Sin beca \\
+PW-053 & 5,8 & 29999 & 0 & 100 & 5 & Inclusión \\
+PW-054 & 5,8 & 30000 & 0 & 15 & 2 & Sin beca \\
+PW-055 & 5,8 & 45000 & 51 & 100 & 5 & Inclusión \\
+PW-056 & 6,4 & 0 & 0 & 0 & 3 & Fam.\ Numerosa \\
+PW-057 & 6,4 & 8000 & 0 & 100 & 1 & Inclusión \\
+PW-058 & 6,4 & 14999 & 25 & 60 & 3 & Fam.\ Numerosa \\
+PW-059 & 6,4 & 15000 & 0 & 0 & 2 & Sin beca \\
+PW-060 & 6,4 & 17500 & 50 & 33 & 5 & Inclusión \\
+PW-061 & 6,4 & 19999 & 51 & 32 & 0 & Sin beca \\
+PW-062 & 6,4 & 20000 & 0 & 100 & 2 & Inclusión \\
+PW-063 & 6,4 & 25000 & 25 & 0 & 3 & Sin beca \\
+PW-064 & 6,4 & 29999 & 120 & 15 & 0 & Sin beca \\
+PW-065 & 6,4 & 30000 & 51 & 32 & 1 & Sin beca \\
+PW-066 & 6,4 & 45000 & 51 & 100 & 5 & Inclusión \\
+PW-067 & 6,5 & 0 & 25 & 15 & 1 & Sin beca \\
+PW-068 & 6,5 & 8000 & 25 & 100 & 1 & Inclusión \\
+PW-069 & 6,5 & 14999 & 50 & 15 & 3 & Fam.\ Numerosa \\
+PW-070 & 6,5 & 15000 & 120 & 60 & 0 & Residencia \\
+PW-071 & 6,5 & 17500 & 120 & 15 & 0 & Residencia \\
+PW-072 & 6,5 & 19999 & 50 & 100 & 2 & Inclusión \\
+PW-073 & 6,5 & 20000 & 51 & 32 & 0 & Sin beca \\
+PW-074 & 6,5 & 25000 & 0 & 0 & 1 & Sin beca \\
+PW-075 & 6,5 & 29999 & 51 & 33 & 5 & Inclusión \\
+PW-076 & 6,5 & 30000 & 120 & 60 & 3 & Inclusión \\
+PW-077 & 6,5 & 45000 & 120 & 32 & 2 & Sin beca \\
+PW-078 & 7,5 & 0 & 120 & 60 & 5 & Residencia \\
+PW-079 & 7,5 & 8000 & 25 & 15 & 1 & Sin beca \\
+PW-080 & 7,5 & 14999 & 51 & 33 & 0 & Residencia \\
+PW-081 & 7,5 & 15000 & 25 & 100 & 3 & Inclusión \\
+PW-082 & 7,5 & 17500 & 0 & 0 & 3 & Sin beca \\
+PW-083 & 7,5 & 19999 & 25 & 32 & 0 & Sin beca \\
+PW-084 & 7,5 & 20000 & 51 & 15 & 1 & Sin beca \\
+PW-085 & 7,5 & 25000 & 25 & 15 & 1 & Sin beca \\
+PW-086 & 7,5 & 29999 & 50 & 100 & 5 & Inclusión \\
+PW-087 & 7,5 & 30000 & 50 & 0 & 2 & Sin beca \\
+PW-088 & 7,5 & 45000 & 0 & 15 & 1 & Sin beca \\
+PW-089 & 8,4 & 0 & 0 & 100 & 2 & Inclusión \\
+PW-090 & 8,4 & 8000 & 51 & 0 & 3 & Residencia \\
+PW-091 & 8,4 & 14999 & 25 & 33 & 0 & Inclusión \\
+PW-092 & 8,4 & 15000 & 51 & 100 & 1 & Residencia \\
+PW-093 & 8,4 & 17500 & 120 & 0 & 0 & Residencia \\
+PW-094 & 8,4 & 19999 & 25 & 15 & 5 & Sin beca \\
+PW-095 & 8,4 & 20000 & 50 & 60 & 1 & Inclusión \\
+PW-096 & 8,4 & 25000 & 50 & 32 & 2 & Sin beca \\
+PW-097 & 8,4 & 29999 & 51 & 32 & 3 & Sin beca \\
+PW-098 & 8,4 & 30000 & 120 & 0 & 1 & Sin beca \\
+PW-099 & 8,4 & 45000 & 0 & 15 & 2 & Sin beca \\
+PW-100 & 8,45 & 0 & 50 & 33 & 3 & Fam.\ Numerosa \\
+PW-101 & 8,45 & 8000 & 25 & 32 & 2 & Sin beca \\
+PW-102 & 8,45 & 14999 & 25 & 0 & 1 & Sin beca \\
+PW-103 & 8,45 & 15000 & 0 & 15 & 0 & Sin beca \\
+PW-104 & 8,45 & 17500 & 51 & 100 & 3 & Residencia \\
+PW-105 & 8,45 & 19999 & 50 & 32 & 0 & Sin beca \\
+PW-106 & 8,45 & 20000 & 51 & 33 & 1 & Inclusión \\
+PW-107 & 8,45 & 25000 & 0 & 32 & 5 & Sin beca \\
+PW-108 & 8,45 & 29999 & 25 & 33 & 0 & Inclusión \\
+PW-109 & 8,45 & 30000 & 120 & 60 & 5 & Inclusión \\
+PW-110 & 8,45 & 45000 & 50 & 33 & 1 & Inclusión \\
+PW-111 & 8,5 & 0 & 25 & 15 & 5 & Excelencia \\
+PW-112 & 8,5 & 8000 & 50 & 15 & 0 & Excelencia \\
+PW-113 & 8,5 & 14999 & 120 & 32 & 5 & Excelencia \\
+PW-114 & 8,5 & 15000 & 120 & 60 & 3 & Excelencia \\
+PW-115 & 8,5 & 17500 & 0 & 100 & 3 & Excelencia \\
+PW-116 & 8,5 & 19999 & 120 & 0 & 3 & Excelencia \\
+PW-117 & 8,5 & 20000 & 51 & 32 & 5 & Excelencia \\
+PW-118 & 8,5 & 25000 & 0 & 15 & 2 & Excelencia \\
+PW-119 & 8,5 & 29999 & 25 & 60 & 2 & Excelencia \\
+PW-120 & 8,5 & 30000 & 0 & 100 & 0 & Inclusión \\
+PW-121 & 8,5 & 45000 & 0 & 33 & 1 & Inclusión \\
+PW-122 & 9,2 & 0 & 25 & 15 & 2 & Excelencia \\
+PW-123 & 9,2 & 8000 & 120 & 33 & 2 & Excelencia \\
+PW-124 & 9,2 & 14999 & 25 & 33 & 3 & Excelencia \\
+PW-125 & 9,2 & 15000 & 51 & 0 & 3 & Excelencia \\
+PW-126 & 9,2 & 17500 & 25 & 100 & 0 & Excelencia \\
+PW-127 & 9,2 & 19999 & 25 & 32 & 5 & Excelencia \\
+PW-128 & 9,2 & 20000 & 0 & 60 & 2 & Excelencia \\
+PW-129 & 9,2 & 25000 & 51 & 60 & 1 & Excelencia \\
+PW-130 & 9,2 & 29999 & 50 & 100 & 1 & Excelencia \\
+PW-131 & 9,2 & 30000 & 0 & 15 & 0 & Sin beca \\
+PW-132 & 9,2 & 45000 & 25 & 100 & 1 & Inclusión \\
+PW-133 & 10 & 0 & 25 & 0 & 5 & Excelencia \\
+PW-134 & 10 & 8000 & 0 & 33 & 5 & Excelencia \\
+PW-135 & 10 & 14999 & 0 & 32 & 5 & Excelencia \\
+PW-136 & 10 & 15000 & 25 & 60 & 2 & Excelencia \\
+PW-137 & 10 & 17500 & 120 & 15 & 2 & Excelencia \\
+PW-138 & 10 & 19999 & 51 & 100 & 1 & Excelencia \\
+PW-139 & 10 & 20000 & 51 & 15 & 2 & Excelencia \\
+PW-140 & 10 & 25000 & 120 & 32 & 1 & Excelencia \\
+PW-141 & 10 & 29999 & 25 & 100 & 5 & Excelencia \\
+PW-142 & 10 & 30000 & 25 & 33 & 3 & Inclusión \\
+PW-143 & 10 & 45000 & 50 & 60 & 0 & Inclusión \\
+\end{longtable}}
+}
+
+\section{Anexo B: Ficheros de Apoyo}
+\label{anexo:ficheros}
+
+Junto a este documento, en la carpeta \texttt{documents/} del repositorio, se adjuntan:
+
+\begin{itemize}[itemsep=1pt]
+    \item \texttt{modelo\_p2.txt}: modelo para contrastar el conjunto \textit{pairwise} con PICT (\texttt{pict modelo\_p2.txt > pairwise\_p2.tsv}).
+    \item \texttt{casos\_p2.csv}: todos los casos de prueba de este documento con su resultado esperado, en un único fichero con las columnas \texttt{conjunto, id, nota, renta, distancia, discapacidad, hermanos, esperado}. Está pensado para implementarlos en el Paso~3 como pruebas parametrizadas de JUnit~5 (\texttt{@ParameterizedTest} con \texttt{@CsvFileSource}).
+\end{itemize}
+
+Los conjuntos de casos y sus resultados esperados no se han copiado a mano. Se generaron con un script que implementa los criterios de los apartados 4 a 9 y comprueba automáticamente la cobertura de pares, el criterio \textit{each use} y las coberturas de decisiones y MC/DC. Además, se contrastaron con una segunda implementación de referencia en Java, escrita directamente desde el enunciado y las suposiciones S1--S6: los 221 casos dan el mismo resultado esperado, sin ninguna discrepancia.
 
 \end{document}

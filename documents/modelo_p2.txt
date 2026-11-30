@@ -1,0 +1,7 @@
+# Modelo PICT - Problema 2 (solo valores validos; los invalidos se prueban aparte, uno por caso)
+# Uso: pict modelo_p2.txt > pairwise_p2.tsv
+Nota: 0, 2.5, 4.9, 5.0, 5.8, 6.4, 6.5, 7.5, 8.4, 8.45, 8.5, 9.2, 10
+Renta: 0, 8000, 14999, 15000, 17500, 19999, 20000, 25000, 29999, 30000, 45000
+Distancia: 0, 25, 50, 51, 120
+Discapacidad: 0, 15, 32, 33, 60, 100
+Hermanos: 0, 1, 2, 3, 5
