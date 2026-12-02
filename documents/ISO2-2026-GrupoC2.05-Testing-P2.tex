@@ -1039,17 +1039,28 @@ La implementación condiciona las pruebas de forma muy directa:
     \item \textbf{Testabilidad.} Por otra parte, el diseño del Paso~1 facilita mucho las pruebas en lo esencial: el método solo depende de los \textit{getters} de \texttt{Estudiante}, no tiene estado ni dependencias externas y está separado de la interfaz. Por eso no hace falta ningún \textit{mock} y cada caso se reduce a construir un estudiante y comparar el resultado.
 \end{itemize}
 
-\subsection{Resultados de ejecución y cobertura real (pendiente del Paso 3)}
+\subsection{Resultados de ejecución y cobertura real}
 
-\begin{quote}
-\textit{[Sección pendiente de completar tras la implementación y ejecución de las pruebas unitarias en JUnit~5 por parte del Sub-equipo~1 en la rama \texttt{hotfix}.]}
-\end{quote}
+La batería de pruebas unitarias se ha implementado en JUnit~5 dentro de la rama \texttt{hotfix} (\texttt{TipologiaBecaTest}, parametrizada con \texttt{@CsvFileSource} sobre los 221 casos de \texttt{casos\_p2.csv}, y \texttt{EstudianteTest} para cubrir constructores, \textit{getters} y \textit{setters}) y se ha activado la regla de comprobación mínima del 80\,\% en \texttt{pom.xml}.
 
 \begin{itemize}
-    \item \textbf{Resultados de Surefire:} \textit{[Total de pruebas ejecutadas, superadas y fallidas.]}
-    \item \textbf{Cobertura medida por JaCoCo:} \textit{[Porcentaje de instrucciones, ramas, líneas y métodos en \texttt{TipologiaBeca} (objetivo $\ge 80\%$).]}
-    \item \textbf{Influencia en la implementación de los tests JUnit:} \textit{[Observaciones sobre dificultades prácticas, aserciones de excepciones o refactorizaciones detectadas al codificar los casos en Java.]}
+    \item \textbf{Resultados de Surefire:} 223 pruebas ejecutadas (221 en \texttt{TipologiaBecaTest} y 2 en \texttt{EstudianteTest}), 223 superadas, 0 fallos, 0 errores y 0 omitidas.
+    \item \textbf{Cobertura medida por JaCoCo:} 100\,\% en todos los indicadores tras \texttt{mvn clean verify}:
+    \begin{itemize}
+        \item \texttt{TipologiaBeca}: 128/128 instrucciones (100\,\%), 40/40 ramas (100\,\%), 27/27 líneas (100\,\%), 2/2 métodos (100\,\%).
+        \item \texttt{Estudiante}: 56/56 instrucciones (100\,\%), 24/24 líneas (100\,\%), 12/12 métodos (100\,\%).
+        \item \texttt{Beca} y excepciones (6 clases): 53/53 instrucciones (100\,\%), 16/16 líneas (100\,\%), 6/6 métodos (100\,\%).
+        \item \textbf{Total del proyecto:} 237/237 instrucciones (100\,\%), 40/40 ramas (100\,\%), 67/67 líneas (100\,\%), 20/20 métodos (100\,\%).
+    \end{itemize}
+    \item \textbf{Influencia en la implementación de los tests JUnit:} Al trasladar los casos a JUnit se detectaron y corrigieron en la rama \texttt{hotfix} varias discrepancias respecto a la especificación del Paso~2: se corrigió el nombre del paquete a \texttt{es.uclm.esi.iso2.scholarship}; se cambió \texttt{notaMedia} de \texttt{long} a \texttt{double} añadiendo la comprobación de \texttt{Double.isNaN}; se corrigió el error de copia en la validación de distancia (\texttt{getDistancia() < 0} en lugar de \texttt{getRentaFamiliar() < 0}); se añadió la comprobación de estudiante nulo (\texttt{IllegalArgumentException}), la excepción \texttt{NumeroHermanosNegativoException}, el valor \texttt{Beca.SIN\_BECA} y el límite superior \texttt{nota < 8.5} en la beca de residencia.
 \end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{test-coverage.png}
+    \caption{Informe de cobertura de código generado por JaCoCo (\texttt{target/site/jacoco/index.html}).}
+    \label{fig:jacoco-coverage}
+\end{figure}
 
 % =========================================================================
 % ANEXOS

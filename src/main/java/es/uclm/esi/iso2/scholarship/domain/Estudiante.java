@@ -1,13 +1,8 @@
-package es.uclm.esi.iso2.scholaship.domain;
-
-import es.uclm.esi.iso2.scholaship.exceptions.DistanciaNegativaException;
-import es.uclm.esi.iso2.scholaship.exceptions.GradoDiscapacidadFueraDeRangoException;
-import es.uclm.esi.iso2.scholaship.exceptions.NotaFueraDeRangoException;
-import es.uclm.esi.iso2.scholaship.exceptions.RentasNegativasException;
+package es.uclm.esi.iso2.scholarship.domain;
 
 public class Estudiante {
 
-    private long notaMedia;        // Del 0 al 10
+    private double notaMedia;      // Del 0 al 10
     private long rentaFamiliar;    // En euros
     private long distancia;        // Del domicilio al Campus, en km
     private int gradoDiscapacidad; // Del 0 al 100. En porcentaje.
@@ -18,7 +13,7 @@ public class Estudiante {
     }
 
     // Constructor con todos los parámetros
-    public Estudiante(long notaMedia, long rentaFamiliar, long distancia,
+    public Estudiante(double notaMedia, long rentaFamiliar, long distancia,
                       int gradoDiscapacidad, int nHermanos) {
         this.notaMedia = notaMedia;
         this.rentaFamiliar = rentaFamiliar;
@@ -28,7 +23,7 @@ public class Estudiante {
     }
 
     // Getters
-    public long getNotaMedia() {
+    public double getNotaMedia() {
         return notaMedia;
     }
 
@@ -49,7 +44,7 @@ public class Estudiante {
     }
 
     // Setters
-    public void setNotaMedia(long notaMedia) {
+    public void setNotaMedia(double notaMedia) {
         this.notaMedia = notaMedia;
     }
 
