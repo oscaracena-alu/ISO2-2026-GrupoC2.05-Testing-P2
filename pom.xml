@@ -82,10 +82,7 @@
                             <goal>report</goal>
                         </goals>
                     </execution>
-                    <!-- Regla de cobertura mínima (80%) exigida por la práctica.
-                         Descomentar cuando la batería de pruebas esté implementada para evitar
-                         que falle el build mientras el código está en desarrollo. -->
-                    <!--
+                    <!-- Regla de cobertura mínima (80%) exigida por la práctica. -->
                     <execution>
                         <id>check</id>
                         <goals>
@@ -106,7 +103,6 @@
                             </rules>
                         </configuration>
                     </execution>
-                    -->
                 </executions>
             </plugin>
         </plugins>
