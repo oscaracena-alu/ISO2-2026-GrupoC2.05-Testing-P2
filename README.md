@@ -44,20 +44,27 @@ ISO2-2026-GrupoC2.05-Testing-P2/
 │   └── workflows/
 │       └── maven.yml               # Pipeline de CI (Build y test en Java 21)
 ├── documents/
-│   ├── T2_ESP_2026-27v1.1.pdf      # Enunciado oficial de la práctica
-│   ├── ISO2-2026-GrupoC2.05-Testing-P2.tex # Memoria técnica en LaTeX (Paso 2)
-│   └── Makefile                    # Compilación automatizada de la memoria en PDF
+│   ├── T2_ESP_2026-27v1.1.pdf              # Enunciado oficial de la práctica
+│   ├── ISO2-2026-GrupoC2.05-Testing-P2.tex # Memoria técnica en LaTeX (Pasos 2 y 3)
+│   ├── ISO2-2026-GrupoC2.05-Testing-P2.pdf # Memoria técnica compilada en PDF
+│   ├── casos_p2.csv                        # Casos de prueba diseñados
+│   ├── modelo_p2.txt                       # Modelo de entrada para PICT
+│   ├── test-coverage.png                   # Captura del informe JaCoCo
+│   └── Makefile                            # Compilación automatizada de la memoria en PDF
 ├── src/
 │   ├── main/
 │   │   └── java/
 │   │       └── es/uclm/esi/iso2/scholarship/
-│   │           ├── domain/         # Algoritmo de asignación, entidades y reglas
-│   │           ├── exceptions/     # Excepciones de negocio y validación
-│   │           └── ui/             # Interfaz de usuario por línea de comandos (CLI)
+│   │           ├── domain/                 # Algoritmo de asignación, entidades y reglas
+│   │           └── exceptions/             # Excepciones de negocio y validación
 │   └── test/
-│       └── java/
-│           └── es/uclm/esi/iso2/scholarship/
-│               └── domain/         # Batería de pruebas unitarias en JUnit 5
+│       ├── java/
+│       │   └── es/uclm/esi/iso2/scholarship/
+│       │       └── domain/
+│       │           ├── EstudianteTest.java     # Pruebas unitarias de Estudiante (2 tests)
+│       │           └── TipologiaBecaTest.java  # Batería parametrizada (221 tests)
+│       └── resources/
+│           └── casos_p2.csv                # Casos de prueba parametrizados (@CsvFileSource)
 ├── pom.xml                         # Configuración Maven (Java 21, JUnit 5, JaCoCo, Surefire)
 └── README.md                       # Documentación principal del repositorio
 ```
