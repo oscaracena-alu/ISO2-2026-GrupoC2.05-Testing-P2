@@ -213,13 +213,13 @@
         \centering
         \textbf{Equipo de Trabajo (\codigoGrupo):}\\[0.4cm]
         \begin{tabular}{c}
-            Óscar Aceña Herrera \\
-            Rodrigo Juanes Díaz-Carralero \\
-            Rubén León Castellanos \\
-            Miguel Ángel León Mata \\
-            Gabriel Martín García-Aranda \\
-            Pedro Molero Arenas \\
-            Javier Prieto Jaime \\
+            Óscar Aceña Herrera (\texttt{@oscaracena-alu}) \\
+            Rodrigo Juanes Díaz-Carralero (\texttt{@Rodrigo-Juanes}) \\
+            Rubén León Castellanos (\texttt{@Ruben179}) \\
+            Miguel Ángel León Mata (\texttt{@Miguel-Angel-14}) \\
+            Gabriel Martín García-Aranda (\texttt{@GabrielM67}) \\
+            Pedro Molero Arenas (\texttt{@pedro-molero}) \\
+            Javier Prieto Jaime (\texttt{@JaviP19}) \\
         \end{tabular}
     \end{minipage}
 
@@ -1247,5 +1247,21 @@ Junto a este documento, en la carpeta \texttt{documents/} del repositorio, se ad
 \end{itemize}
 
 Los conjuntos de casos y sus resultados esperados no se han copiado a mano. Se generaron con un script que implementa los criterios de los apartados 4 a 9 y comprueba automáticamente la cobertura de pares, el criterio \textit{each use} y las coberturas de decisiones y MC/DC. Además, se contrastaron con una segunda implementación de referencia en Java, escrita directamente desde el enunciado y las suposiciones S1--S6: los 221 casos dan el mismo resultado esperado, sin ninguna discrepancia.
+
+\section{Uso de Inteligencia Artificial}
+\label{sec:uso-ia}
+
+Durante la resolución del Problema~2 se emplearon herramientas de Inteligencia Artificial bajo un enfoque supervisado (\textit{Man-in-the-Loop}):
+
+\begin{itemize}[itemsep=2pt]
+    \item \textbf{Modelos y herramientas:} \textbf{Antigravity (Gemini 4 Hydrogen)} en el entorno de desarrollo (Sub-equipo~1) y asistentes \textbf{Claude} y \textbf{ChatGPT} (Sub-equipos~2 y~3). Todos ellos son servicios en la nube, sin ejecución ni cuantización local.
+    \item \textbf{Metodología de trabajo:} Antes de generar código o casos de prueba se validó siempre la propuesta previa para comprobar que encajaba con el enunciado y las suposiciones S1--S6; tras ajustar los criterios, la IA asistió en la generación y el equipo validó finalmente la ejecución completa y la cobertura.
+    \item \textbf{Intervención por paso:}
+    \begin{itemize}[itemsep=1pt]
+        \item \textit{Paso 1 (Implementación en Maven):} Asistencia en el diseño de clases de dominio y validaciones (Claude / ChatGPT), revisada por el equipo.
+        \item \textit{Paso 2 (Diseño de casos de prueba y memoria):} Apoyo en la formalización de particiones, valores límite, generación de \texttt{casos\_p2.csv}, verificación \textit{pairwise}/MC/DC y redacción en \LaTeX{} (Claude / ChatGPT), contrastado con una implementación de referencia independiente.
+        \item \textit{Paso 3 (Tests JUnit y JaCoCo):} Asistencia en la implementación de las pruebas parametrizadas en JUnit~5 sobre \texttt{casos\_p2.csv} y análisis de cobertura JaCoCo (Antigravity / Gemini 4 Hydrogen), validadas al 100\,\% con \texttt{mvn clean verify}.
+    \end{itemize}
+\end{itemize}
 
 \end{document}
